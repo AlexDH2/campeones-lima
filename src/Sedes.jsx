@@ -359,19 +359,20 @@ export default function Sedes() {
               const nombreLower = (s.nombre || '').toLowerCase();
               const esBN = nombreLower.includes('buenas nuevas');
               const esFatima = nombreLower.includes('fátima') || nombreLower.includes('fatima');
+              const esSedeNueva = esBN || esFatima;
 
               const nombreLimpio = aTitleCase(s.nombre);
               const distritoLimpio = aTitleCase(aMinusculasLimpio(s.distrito));
 
               // Evento de clase modelo dinámico configurado por el admin
-              const eventoClase = clasesModeloSedes[s.nombre] || (esBN ? { fecha: '2026-11-28', activo: true } : null);
+              const eventoClase = clasesModeloSedes[s.nombre] || (esSedeNueva ? { fecha: '2026-11-28', activo: true } : null);
               const tieneClaseVigente = esClaseModeloVigente(eventoClase);
 
               return (
                 <div 
                   key={s.id} 
                   className={`border bg-[#071527] rounded-3xl overflow-hidden shadow-xl flex flex-col justify-between group transition-all duration-300 hover:-translate-y-1.5 ${
-                    esBN 
+                    tieneClaseVigente || esSedeNueva 
                       ? 'border-[#F7B52C]/60 hover:border-[#F7B52C] hover:shadow-[0_12px_35px_rgba(247,181,44,0.22)]' 
                       : 'border-slate-800 hover:border-[#00B4A7]/60 hover:shadow-[0_12px_35px_rgba(0,180,167,0.18)]'
                   }`}
@@ -409,13 +410,9 @@ export default function Sedes() {
                         <span className="absolute top-3 right-3 bg-gradient-to-r from-[#F7B52C] to-[#ffc247] text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-lg shadow-md flex items-center gap-1 animate-pulse">
                           ⭐ ¡CLASE MODELO! · {formatearFechaCorta(eventoClase.fecha)}
                         </span>
-                      ) : esBN ? (
+                      ) : esSedeNueva ? (
                         <span className="absolute top-3 right-3 bg-gradient-to-r from-[#F7B52C] to-[#ffc247] text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-lg shadow-md flex items-center gap-1">
                           ⭐ ¡NUEVA SEDE!
-                        </span>
-                      ) : esFatima ? (
-                        <span className="absolute top-3 right-3 bg-cyan-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-lg shadow-md flex items-center gap-1">
-                          ⏳ Apertura Verano
                         </span>
                       ) : suspendida ? (
                         <span className="absolute top-3 right-3 bg-red-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-lg shadow-md flex items-center gap-1">
@@ -479,7 +476,7 @@ export default function Sedes() {
                     <Link
                       to={`/sedes/${s.id}`}
                       className={`w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg transition-all cursor-pointer group-hover:shadow-[0_4px_20px_rgba(0,180,167,0.3)] ${
-                        tieneClaseVigente || esBN 
+                        tieneClaseVigente || esSedeNueva 
                           ? 'bg-[#F7B52C] hover:bg-[#ffc247] text-slate-950' 
                           : 'bg-[#00B4A7] hover:bg-[#00c9ba] text-slate-950'
                       }`}

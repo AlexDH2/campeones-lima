@@ -947,22 +947,21 @@ function PaginaInicio() {
                         const estaSusp = estaSuspendida(s);
                         const esFatima = s.nombre.toLowerCase().includes('fatima') || s.nombre.toLowerCase().includes('fátima');
                         const esBuenasNuevas = s.nombre.toLowerCase().includes('buenas nuevas');
-                        const evClase = clasesModeloSedes[s.nombre] || (esBuenasNuevas ? { fecha: '2026-11-28', activo: true } : null);
+                        const esSedeNueva = esBuenasNuevas || esFatima;
+                        const evClase = clasesModeloSedes[s.nombre] || (esSedeNueva ? { fecha: '2026-11-28', activo: true } : null);
                         const tieneClaseVig = esClaseModeloVigente(evClase);
                         
                         let labelTexto = `${s.nombre} (${p === 0 ? 'Gratis' : p ? mostrarPrecio(p) : 'Tarifa regular'})`;
                         if (tieneClaseVig) {
                           labelTexto = `⭐ ${s.nombre} (¡Clase Modelo ${formatearFechaCorta(evClase.fecha)}!)`;
-                        } else if (esBuenasNuevas) {
+                        } else if (esSedeNueva) {
                           labelTexto = `⭐ ${s.nombre} (¡Nueva Sede!)`;
-                        } else if (esFatima) {
-                          labelTexto = `⏳ ${s.nombre} (Apertura Verano - Sin clase prueba)`;
                         } else if (estaSusp) {
                           labelTexto += ' - [SUSPENDIDA]';
                         }
 
                         return (
-                          <option key={s.id} value={s.nombre} disabled={estaSusp || esFatima}>
+                          <option key={s.id} value={s.nombre} disabled={estaSusp}>
                             {labelTexto}
                           </option>
                         );
@@ -1045,22 +1044,29 @@ function PaginaInicio() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {(() => {
-            // Priorizamos Buenas Nuevas en primer lugar por ser la sede nueva con clase modelo 28 Nov
+            // Priorizamos las nuevas sedes (Buenas Nuevas y Fátima) en primer lugar
             const sedesOrdenadas = [...sedes].sort((a, b) => {
-              if (a.nombre.toLowerCase().includes('buenas nuevas')) return -1;
-              if (b.nombre.toLowerCase().includes('buenas nuevas')) return 1;
-              return 0;
+              const aBN = a.nombre.toLowerCase().includes('buenas nuevas');
+              const bBN = b.nombre.toLowerCase().includes('buenas nuevas');
+              const aFatima = a.nombre.toLowerCase().includes('fatima') || a.nombre.toLowerCase().includes('fátima');
+              const bFatima = b.nombre.toLowerCase().includes('fatima') || b.nombre.toLowerCase().includes('fátima');
+              const aPrio = aBN ? 2 : aFatima ? 1 : 0;
+              const bPrio = bBN ? 2 : bFatima ? 1 : 0;
+              return bPrio - aPrio;
             });
 
             return sedesOrdenadas.slice(0, 3).map((s) => {
               const esBN = s.nombre.toLowerCase().includes('buenas nuevas');
               const esFatima = s.nombre.toLowerCase().includes('fatima') || s.nombre.toLowerCase().includes('fátima');
+              const esSedeNueva = esBN || esFatima;
+              const evClase = clasesModeloSedes[s.nombre] || (esSedeNueva ? { fecha: '2026-11-28', activo: true } : null);
+              const tieneClase = esClaseModeloVigente(evClase);
 
               return (
                 <div 
                   key={s.id} 
                   className={`bg-[#071527] rounded-3xl overflow-hidden shadow-xl flex flex-col justify-between group transition-all ${
-                    esBN ? 'border-2 border-[#F7B52C] shadow-[0_0_30px_rgba(247,181,44,0.25)]' : 'border border-slate-800'
+                    esSedeNueva || tieneClase ? 'border-2 border-[#F7B52C] shadow-[0_0_30px_rgba(247,181,44,0.25)]' : 'border border-slate-800'
                   }`}
                 >
                   <div>
@@ -1082,30 +1088,18 @@ function PaginaInicio() {
                         <span className="bg-[#00B4A7] text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded shadow">
                           📍 {s.distrito}
                         </span>
-                        {esBN && (
+                        {esSedeNueva && (
                           <span className="bg-[#F7B52C] text-slate-950 font-black text-[9px] uppercase px-2 py-0.5 rounded shadow flex items-center gap-1">
                             <Sparkles className="w-2.5 h-2.5 fill-slate-950" /> ¡Nueva Sede!
                           </span>
                         )}
-                        {esFatima && (
-                          <span className="bg-amber-400 text-slate-950 font-black text-[9px] uppercase px-2 py-0.5 rounded shadow">
-                            Apertura Verano
-                          </span>
-                        )}
                       </div>
 
-                      {(() => {
-                        const evClase = clasesModeloSedes[s.nombre] || (esBN ? { fecha: '2026-11-28', activo: true } : null);
-                        const tieneClase = esClaseModeloVigente(evClase);
-                        if (tieneClase) {
-                          return (
-                            <span className="absolute top-3 right-3 bg-red-600 text-white font-black text-[10px] uppercase px-2.5 py-0.5 rounded shadow animate-pulse">
-                              Clase {formatearFechaCorta(evClase.fecha)}
-                            </span>
-                          );
-                        }
-                        return null;
-                      })()}
+                      {tieneClase && (
+                        <span className="absolute top-3 right-3 bg-red-600 text-white font-black text-[10px] uppercase px-2.5 py-0.5 rounded shadow animate-pulse">
+                          Clase {formatearFechaCorta(evClase.fecha)}
+                        </span>
+                      )}
 
                       {estaSuspendida(s) && (
                         <span className="absolute top-3 right-3 bg-red-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded shadow flex items-center gap-1">
@@ -1121,17 +1115,14 @@ function PaginaInicio() {
 
                   <div className="p-5 pt-0">
                     <Link to={`/sedes/${s.id}`} className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center text-center gap-1.5 border transition-all ${
-                      esBN 
+                      esSedeNueva || tieneClase 
                         ? 'bg-[#F7B52C] hover:bg-[#ffc247] text-slate-950 border-[#F7B52C] font-black shadow-md' 
                         : 'bg-[#040914] hover:bg-[#00B4A7] hover:text-slate-950 text-white border-slate-700'
                     }`}>
                       <span className="text-center">
-                        {(() => {
-                          const evClase = clasesModeloSedes[s.nombre] || (esBN ? { fecha: '2026-11-28', activo: true } : null);
-                          return esClaseModeloVigente(evClase)
-                            ? `Ver Clase ${formatearFechaCorta(evClase.fecha)} & Horarios`
-                            : (esBN ? 'Ver Sede & Horarios' : 'Ver Horarios & Tarifas');
-                        })()}
+                        {tieneClase
+                          ? `Ver Clase ${formatearFechaCorta(evClase.fecha)} & Horarios`
+                          : (esSedeNueva ? 'Ver Sede & Horarios' : 'Ver Horarios & Tarifas')}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                     </Link>

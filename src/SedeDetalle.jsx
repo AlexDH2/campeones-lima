@@ -132,8 +132,9 @@ export default function SedeDetalle() {
   const suspendida = estaSuspendida(sede);
   const esSedeFatima = Boolean(sede?.nombre?.toLowerCase().includes('fátima') || sede?.nombre?.toLowerCase().includes('fatima'));
   const esSedeBuenasNuevas = Boolean(sede?.nombre?.toLowerCase().includes('buenas nuevas'));
+  const esSedeNueva = esSedeBuenasNuevas || esSedeFatima;
   const eventoClaseSede = (sede?.nombre && clasesModeloSedes[sede.nombre])
-    || (esSedeBuenasNuevas ? { fecha: '2026-11-28', activo: true, titulo: 'Gran Inauguración · Nueva Sede', disciplinas: ['Básquetbol', 'Voleibol'], edades: '6 a 17 años' } : null);
+    || (esSedeNueva ? { fecha: '2026-11-28', activo: true, titulo: 'Gran Inauguración · Nueva Sede', disciplinas: ['Básquetbol', 'Voleibol'], edades: '6 a 17 años' } : null);
   const tieneClaseModeloVigente = esClaseModeloVigente(eventoClaseSede);
   const horariosTodos = Array.isArray(sede.horarios) ? sede.horarios.filter(h => h.activo !== false) : [];
   const deportesDisponibles = Array.from(new Set(horariosTodos.map(h => h.deporte).filter(Boolean)));
@@ -456,7 +457,7 @@ export default function SedeDetalle() {
             </div>
 
             {/* CLASE MODELO O AVISO DE APERTURA */}
-            {esSedeFatima || precioClaseModelo === null ? (
+            {precioClaseModelo === null ? (
               <div className="w-full lg:w-auto border rounded-2xl p-4 sm:px-6 sm:py-4 shadow-xl flex items-center justify-center sm:justify-start gap-3 bg-[#040914]/90 border-slate-800 text-left">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
                 <div>
@@ -464,7 +465,7 @@ export default function SedeDetalle() {
                     Temporada Oficial de Verano
                   </span>
                   <span className="text-xs text-slate-300 font-bold block mt-0.5">
-                    Sin clase de prueba disponible
+                    Tarifa de prueba por confirmar
                   </span>
                 </div>
               </div>
@@ -750,7 +751,7 @@ export default function SedeDetalle() {
                       </p>
                     </div>
 
-                    {!esSedeFatima && precioValido(t.precio_clase) !== null && (
+                    {precioValido(t.precio_clase) !== null && (
                       <div className="self-start sm:self-auto">
                         <span className="text-[10px] text-slate-400 block uppercase font-bold text-right">Clase:</span>
                         <span className="font-mono text-sm font-black text-[#00B4A7]">{mostrarPrecio(t.precio_clase)}</span>
