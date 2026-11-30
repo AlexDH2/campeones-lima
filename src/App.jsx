@@ -33,7 +33,7 @@ const Eventos = lazy(() => import('./Eventos'));
 const Admin = lazy(() => import('./Admin'));
 const Terminos = lazy(() => import('./Terminos'));
 const NoEncontrado = lazy(() => import('./NoEncontrado'));
-import { precioValido, mostrarPrecio, promocionVigente, estaSuspendida } from './domain';
+import { precioValido, mostrarPrecio, promocionVigente, estaSuspendida, esClaseModeloVigente, formatearFechaCorta, fechaLima } from './domain';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import { ToastProvider } from './ToastContext';
 import { useToast } from './toast';
@@ -57,7 +57,8 @@ const CLAVES_INICIO = [
   'videos',
   'precios_clase_modelo',
   'categorias_edades',
-  'promociones_vigentes'
+  'promociones_vigentes',
+  'clases_modelo_sedes'
 ];
 
 function obtenerIdYouTube(url) {
@@ -237,6 +238,19 @@ function PaginaInicio() {
 
   const preciosClaseModelo = (configMap.precios_clase_modelo && typeof configMap.precios_clase_modelo === 'object') ? configMap.precios_clase_modelo : {};
   const categoriasEdades = Array.isArray(configMap.categorias_edades) ? configMap.categorias_edades : [];
+  const clasesModeloSedes = (configMap.clases_modelo_sedes && typeof configMap.clases_modelo_sedes === 'object') ? configMap.clases_modelo_sedes : {};
+  
+  // Buscar si hay alguna clase modelo vigente en alguna sede
+  const eventoClaseVigenteInicio = useMemo(() => {
+    const hoy = fechaLima();
+    for (const [nombreSede, evento] of Object.entries(clasesModeloSedes)) {
+      if (esClaseModeloVigente(evento, hoy)) {
+        const sedeObj = sedes.find(s => s.nombre.toLowerCase().trim() === nombreSede.toLowerCase().trim());
+        return { ...evento, nombreSede, sedeObj };
+      }
+    }
+    return null;
+  }, [clasesModeloSedes, sedes]);
   
   let promocionActiva = null;
   if (Array.isArray(configMap.promociones_vigentes) && configMap.promociones_vigentes.length > 0) {
@@ -553,60 +567,115 @@ function PaginaInicio() {
         </div>
       </section>
 
-      {/* BANNER DESTACADO: NUEVA SEDE BUENAS NUEVAS & CLASE MODELO 28 NOV */}
-      <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-4">
-        <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#071527] via-[#091f38] to-[#071527] border-2 border-[#F7B52C] shadow-[0_0_40px_rgba(247,181,44,0.3)] overflow-hidden">
-          <div className="absolute top-0 right-0 w-72 h-72 bg-[#F7B52C]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#00B4A7]/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-            <div className="space-y-3 text-left">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7B52C] text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">
-                  <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
-                  <span>¡Nueva Sede en San Miguel!</span>
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#00B4A7]/15 border border-[#00B4A7]/40 text-[#00B4A7] font-bold text-[11px] uppercase tracking-wider">
-                  Coliseo Techado
-                </span>
-                <span className="px-3 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-[11px] uppercase tracking-wider animate-pulse">
-                  🔥 Clase Modelo 28 de Noviembre
-                </span>
+      {/* BANNER DESTACADO: CLASE MODELO O NUEVA SEDE */}
+      {eventoClaseVigenteInicio ? (
+        <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+          <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#071527] via-[#091f38] to-[#071527] border-2 border-[#F7B52C] shadow-[0_0_40px_rgba(247,181,44,0.3)] overflow-hidden">
+            <div className="absolute top-0 right-0 w-72 h-72 bg-[#F7B52C]/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#00B4A7]/10 rounded-full blur-3xl pointer-events-none" />
+            
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+              <div className="space-y-3 text-left">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7B52C] text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">
+                    <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
+                    <span>{eventoClaseVigenteInicio.titulo || '¡Clase Modelo Gratuita!'}</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#00B4A7]/15 border border-[#00B4A7]/40 text-[#00B4A7] font-bold text-[11px] uppercase tracking-wider">
+                    Coliseo Techado
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-[11px] uppercase tracking-wider animate-pulse">
+                    🔥 {formatearFechaCorta(eventoClaseVigenteInicio.fecha)}
+                  </span>
+                </div>
+
+                <h2 className="text-2xl sm:text-4xl font-black uppercase italic tracking-tight text-white leading-tight">
+                  {eventoClaseVigenteInicio.nombreSede}
+                </h2>
+
+                <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
+                  {eventoClaseVigenteInicio.descripcion || `¡Participa en nuestra Clase Modelo especial de ${(eventoClaseVigenteInicio.disciplinas || ['Básquetbol', 'Voleibol']).join(' y ')} en ${eventoClaseVigenteInicio.nombreSede}! Fecha: ${eventoClaseVigenteInicio.fecha}.`}
+                </p>
               </div>
 
-              <h2 className="text-2xl sm:text-4xl font-black uppercase italic tracking-tight text-white leading-tight">
-                Sede Colegio Buenas Nuevas
-              </h2>
+              <div className="flex flex-col sm:flex-row lg:flex-col items-stretch lg:items-end justify-center gap-3 shrink-0">
+                <a
+                  href={`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
+                    `¡Hola Campeones Lima! Deseo reservar mi cupo para la *Clase Modelo del ${formatearFechaCorta(eventoClaseVigenteInicio.fecha)}* en la *${eventoClaseVigenteInicio.nombreSede}*. ¿Cuáles son los horarios disponibles?`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-6 py-3.5 rounded-xl bg-[#F7B52C] hover:bg-[#ffc247] text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(247,181,44,0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer text-center"
+                >
+                  <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
+                  <span>Reservar Cupo ({formatearFechaCorta(eventoClaseVigenteInicio.fecha)})</span>
+                </a>
 
-              <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
-                ¡Abrimos las puertas de nuestra nueva sede en <strong>San Miguel</strong> (Prolongación Jr. Cuzco 165)! Este <strong>28 de Noviembre</strong> tendremos una <strong>Clase Modelo especial</strong> de Básquetbol y Voleibol para todas las categorías.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch lg:items-end justify-center gap-3 shrink-0">
-              <a
-                href={`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-                  '¡Hola Campeones Lima! Deseo reservar mi cupo para la *Gran Clase Modelo del 28 de Noviembre* en la nueva *Sede Colegio Buenas Nuevas* (San Miguel). ¿Cuáles son los horarios disponibles?'
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-3.5 rounded-xl bg-[#F7B52C] hover:bg-[#ffc247] text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(247,181,44,0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer text-center"
-              >
-                <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
-                <span>Reservar Clase 28 Nov</span>
-              </a>
-
-              <Link
-                to="/sedes/76d241b6-368e-4bc5-8c5e-19a61d7368bc"
-                className="px-6 py-3 rounded-xl bg-[#040914] hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#00B4A7]" />
-                <span>Ver Sede Buenas Nuevas</span>
-              </Link>
+                {eventoClaseVigenteInicio.sedeObj?.id && (
+                  <Link
+                    to={`/sedes/${eventoClaseVigenteInicio.sedeObj.id}`}
+                    className="px-6 py-3 rounded-xl bg-[#040914] hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-[#00B4A7]" />
+                    <span>Ver Sede</span>
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+          <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#071527] via-[#091f38] to-[#071527] border-2 border-[#F7B52C] shadow-[0_0_40px_rgba(247,181,44,0.3)] overflow-hidden">
+            <div className="absolute top-0 right-0 w-72 h-72 bg-[#F7B52C]/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#00B4A7]/10 rounded-full blur-3xl pointer-events-none" />
+            
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+              <div className="space-y-3 text-left">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7B52C] text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">
+                    <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
+                    <span>¡Nueva Sede en San Miguel!</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#00B4A7]/15 border border-[#00B4A7]/40 text-[#00B4A7] font-bold text-[11px] uppercase tracking-wider">
+                    Coliseo Techado
+                  </span>
+                </div>
+
+                <h2 className="text-2xl sm:text-4xl font-black uppercase italic tracking-tight text-white leading-tight">
+                  Sede Colegio Buenas Nuevas
+                </h2>
+
+                <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
+                  ¡Abrimos las puertas de nuestra nueva sede en <strong>San Miguel</strong> (Prolongación Jr. Cuzco 165)! Entrenamientos formativos de Básquetbol y Voleibol para todas las edades.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col items-stretch lg:items-end justify-center gap-3 shrink-0">
+                <a
+                  href={`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
+                    '¡Hola Campeones Lima! Deseo información sobre horarios y tarifas en la nueva *Sede Colegio Buenas Nuevas* (San Miguel).'
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-6 py-3.5 rounded-xl bg-[#F7B52C] hover:bg-[#ffc247] text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(247,181,44,0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer text-center"
+                >
+                  <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
+                  <span>Consultar por WhatsApp</span>
+                </a>
+
+                <Link
+                  to="/sedes/76d241b6-368e-4bc5-8c5e-19a61d7368bc"
+                  className="px-6 py-3 rounded-xl bg-[#040914] hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#00B4A7]" />
+                  <span>Ver Sede Buenas Nuevas</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* DISCIPLINAS FORMATIVAS */}
       {disciplinas.length > 0 && (
@@ -878,10 +947,14 @@ function PaginaInicio() {
                         const estaSusp = estaSuspendida(s);
                         const esFatima = s.nombre.toLowerCase().includes('fatima') || s.nombre.toLowerCase().includes('fátima');
                         const esBuenasNuevas = s.nombre.toLowerCase().includes('buenas nuevas');
+                        const evClase = clasesModeloSedes[s.nombre] || (esBuenasNuevas ? { fecha: '2026-11-28', activo: true } : null);
+                        const tieneClaseVig = esClaseModeloVigente(evClase);
                         
                         let labelTexto = `${s.nombre} (${p === 0 ? 'Gratis' : p ? mostrarPrecio(p) : 'Tarifa regular'})`;
-                        if (esBuenasNuevas) {
-                          labelTexto = `⭐ ${s.nombre} (¡Clase Modelo 28 Nov!)`;
+                        if (tieneClaseVig) {
+                          labelTexto = `⭐ ${s.nombre} (¡Clase Modelo ${formatearFechaCorta(evClase.fecha)}!)`;
+                        } else if (esBuenasNuevas) {
+                          labelTexto = `⭐ ${s.nombre} (¡Nueva Sede!)`;
                         } else if (esFatima) {
                           labelTexto = `⏳ ${s.nombre} (Apertura Verano - Sin clase prueba)`;
                         } else if (estaSusp) {
@@ -1021,11 +1094,18 @@ function PaginaInicio() {
                         )}
                       </div>
 
-                      {esBN && (
-                        <span className="absolute top-3 right-3 bg-red-600 text-white font-black text-[10px] uppercase px-2.5 py-0.5 rounded shadow animate-pulse">
-                          Clase 28 Nov
-                        </span>
-                      )}
+                      {(() => {
+                        const evClase = clasesModeloSedes[s.nombre] || (esBN ? { fecha: '2026-11-28', activo: true } : null);
+                        const tieneClase = esClaseModeloVigente(evClase);
+                        if (tieneClase) {
+                          return (
+                            <span className="absolute top-3 right-3 bg-red-600 text-white font-black text-[10px] uppercase px-2.5 py-0.5 rounded shadow animate-pulse">
+                              Clase {formatearFechaCorta(evClase.fecha)}
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
 
                       {estaSuspendida(s) && (
                         <span className="absolute top-3 right-3 bg-red-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded shadow flex items-center gap-1">
@@ -1045,7 +1125,14 @@ function PaginaInicio() {
                         ? 'bg-[#F7B52C] hover:bg-[#ffc247] text-slate-950 border-[#F7B52C] font-black shadow-md' 
                         : 'bg-[#040914] hover:bg-[#00B4A7] hover:text-slate-950 text-white border-slate-700'
                     }`}>
-                      <span className="text-center">{esBN ? 'Ver Clase 28 Nov & Horarios' : 'Ver Horarios & Tarifas'}</span>
+                      <span className="text-center">
+                        {(() => {
+                          const evClase = clasesModeloSedes[s.nombre] || (esBN ? { fecha: '2026-11-28', activo: true } : null);
+                          return esClaseModeloVigente(evClase)
+                            ? `Ver Clase ${formatearFechaCorta(evClase.fecha)} & Horarios`
+                            : (esBN ? 'Ver Sede & Horarios' : 'Ver Horarios & Tarifas');
+                        })()}
+                      </span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                     </Link>
                   </div>

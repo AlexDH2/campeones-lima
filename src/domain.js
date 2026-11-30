@@ -48,6 +48,23 @@ export function promocionVigente(promo, hoy = fechaLima()) {
   return Boolean(promo.es_permanente || !fin || fin >= hoy);
 }
 
+export function esClaseModeloVigente(evento, hoy = fechaLima()) {
+  if (!evento || evento.activo === false || !evento.fecha) return false;
+  const fechaStr = String(evento.fecha).slice(0, 10);
+  return fechaStr >= hoy;
+}
+
+export function formatearFechaCorta(fechaStr) {
+  if (!fechaStr) return '';
+  const partes = String(fechaStr).slice(0, 10).split('-');
+  if (partes.length < 3) return fechaStr;
+  const [y, m, d] = partes;
+  const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+  const mesNum = parseInt(m, 10) - 1;
+  const mesTexto = meses[mesNum] || m;
+  return `${parseInt(d, 10)} ${mesTexto}`;
+}
+
 export function estaSuspendida(sedeOValor) {
   if (!sedeOValor) return false;
   const val = typeof sedeOValor === 'object' ? sedeOValor.clases_suspendidas : sedeOValor;

@@ -44,12 +44,13 @@ export function useSedeDetalle(id) {
     queryKey: ['sede_detalle', id],
     enabled: Boolean(id),
     queryFn: async () => {
-      const [resSede, resConfig, resPagos, resPromos, resBanners] = await Promise.all([
+      const [resSede, resConfig, resPagos, resPromos, resBanners, resClasesModelo] = await Promise.all([
         supabase.from('sedes').select('*').eq('id', id).maybeSingle(),
         supabase.from('configuracion_web').select('valor').eq('clave', 'precios_clase_modelo').maybeSingle(),
         supabase.from('configuracion_web').select('valor').eq('clave', 'metodos_pago_sedes').maybeSingle(),
         supabase.from('configuracion_web').select('valor').eq('clave', 'promociones_vigentes').maybeSingle(),
-        supabase.from('configuracion_web').select('valor').eq('clave', 'banners_promociones_sedes').maybeSingle()
+        supabase.from('configuracion_web').select('valor').eq('clave', 'banners_promociones_sedes').maybeSingle(),
+        supabase.from('configuracion_web').select('valor').eq('clave', 'clases_modelo_sedes').maybeSingle()
       ]);
 
       if (resSede.error) throw resSede.error;
@@ -60,6 +61,7 @@ export function useSedeDetalle(id) {
         metodosPago: resPagos.data?.valor || null,
         promociones: Array.isArray(resPromos.data?.valor) ? resPromos.data.valor : [],
         banners: resBanners.data?.valor || null,
+        clasesModeloSedes: resClasesModelo.data?.valor || {},
       };
     },
   });

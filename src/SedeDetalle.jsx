@@ -21,7 +21,7 @@ import {
 import Navbar from './Navbar';
 import Footer from './Footer';
 import ModalPago from './ModalPago';
-import { normalizarPagos, precioValido, mostrarPrecio, whatsappNumero, estaSuspendida } from './domain';
+import { normalizarPagos, precioValido, mostrarPrecio, whatsappNumero, estaSuspendida, esClaseModeloVigente, formatearFechaCorta } from './domain';
 import { useSedeDetalle } from './queries';
 
 export default function SedeDetalle() {
@@ -33,6 +33,7 @@ export default function SedeDetalle() {
   const metodosPagoConfig = data?.metodosPago;
   const todasLasPromociones = data?.promociones || [];
   const bannerPromocionesSedes = data?.banners;
+  const clasesModeloSedes = data?.clasesModeloSedes || {};
 
   const [indiceActual, setIndiceActual] = useState(0);
   const [filtroDeporte, setFiltroDeporte] = useState('TODOS');
@@ -131,6 +132,9 @@ export default function SedeDetalle() {
   const suspendida = estaSuspendida(sede);
   const esSedeFatima = Boolean(sede?.nombre?.toLowerCase().includes('fátima') || sede?.nombre?.toLowerCase().includes('fatima'));
   const esSedeBuenasNuevas = Boolean(sede?.nombre?.toLowerCase().includes('buenas nuevas'));
+  const eventoClaseSede = (sede?.nombre && clasesModeloSedes[sede.nombre])
+    || (esSedeBuenasNuevas ? { fecha: '2026-11-28', activo: true, titulo: 'Gran Inauguración · Nueva Sede', disciplinas: ['Básquetbol', 'Voleibol'], edades: '6 a 17 años' } : null);
+  const tieneClaseModeloVigente = esClaseModeloVigente(eventoClaseSede);
   const horariosTodos = Array.isArray(sede.horarios) ? sede.horarios.filter(h => h.activo !== false) : [];
   const deportesDisponibles = Array.from(new Set(horariosTodos.map(h => h.deporte).filter(Boolean)));
   
@@ -560,29 +564,36 @@ export default function SedeDetalle() {
           </div>
         </section>
 
-        {/* ESPACIO DEDICADO: GRAN CLASE MODELO 28 DE NOVIEMBRE (SEDE BUENAS NUEVAS) */}
-        {esSedeBuenasNuevas && (
+        {/* ESPACIO DEDICADO: GRAN CLASE MODELO (SE DESACTIVA AUTOMÁTICAMENTE SI LA FECHA YA PASÓ) */}
+        {tieneClaseModeloVigente && eventoClaseSede && (
           <section className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#00B4A7]/15 via-[#071527] to-[#F7B52C]/15 border-2 border-[#F7B52C] shadow-[0_0_35px_rgba(247,181,44,0.2)] overflow-hidden space-y-4">
             <div className="absolute top-0 right-0 -mr-10 -mt-10 w-48 h-48 bg-[#F7B52C]/10 rounded-full blur-3xl pointer-events-none" />
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
               <div className="space-y-2 text-left">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7B52C] text-slate-950 font-black text-xs uppercase tracking-wider shadow">
                   <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
-                  <span>¡Gran Inauguración · Nueva Sede!</span>
+                  <span>{eventoClaseSede.titulo || '¡Gran Clase Modelo Gratuita!'}</span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-black uppercase italic tracking-tight text-white">
-                  Clase Modelo Especial · <span className="text-[#F7B52C]">28 de Noviembre</span>
+                  Clase Modelo Especial · <span className="text-[#F7B52C]">{formatearFechaCorta(eventoClaseSede.fecha)}</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-200 max-w-xl leading-relaxed">
-                  Ven a conocer nuestras instalaciones techadas en el <strong>Colegio Buenas Nuevas</strong> (San Miguel - Prolongación Jr. Cuzco 165). Participa en los entrenamientos formativos de <strong>Básquetbol</strong> y <strong>Voleibol</strong> para niños y jóvenes de 6 a 17 años.
+                  {eventoClaseSede.descripcion || `Ven a conocer nuestras instalaciones techadas en ${sede.nombre}. Participa en los entrenamientos formativos de ${(eventoClaseSede.disciplinas || ['Básquetbol', 'Voleibol']).join(' y ')} para ${eventoClaseSede.edades || 'todas las edades'}.`}
                 </p>
                 <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs">
                   <span className="px-3 py-1 rounded-lg bg-[#040914] border border-slate-700 text-slate-300 font-mono font-bold flex items-center gap-1.5">
-                    📅 Sábado 28 de Noviembre
+                    📅 {eventoClaseSede.fecha}
                   </span>
-                  <span className="px-3 py-1 rounded-lg bg-[#040914] border border-slate-700 text-[#00B4A7] font-mono font-bold flex items-center gap-1.5">
-                    📍 San Miguel
-                  </span>
+                  {eventoClaseSede.hora && (
+                    <span className="px-3 py-1 rounded-lg bg-[#040914] border border-slate-700 text-[#F7B52C] font-mono font-bold flex items-center gap-1.5">
+                      ⏰ {eventoClaseSede.hora}
+                    </span>
+                  )}
+                  {sede.distrito && (
+                    <span className="px-3 py-1 rounded-lg bg-[#040914] border border-slate-700 text-[#00B4A7] font-mono font-bold flex items-center gap-1.5">
+                      📍 {sede.distrito}
+                    </span>
+                  )}
                   <span className="px-3 py-1 rounded-lg bg-[#040914] border border-[#F7B52C]/40 text-[#F7B52C] font-mono font-black flex items-center gap-1.5 animate-pulse">
                     ⚡ Cupos Limitados
                   </span>
@@ -592,14 +603,14 @@ export default function SedeDetalle() {
               <div className="shrink-0 flex flex-col items-center sm:items-end justify-center gap-2">
                 <a
                   href={`https://wa.me/${numeroWhatsappSede}?text=${encodeURIComponent(
-                    `¡Hola Campeones Lima! Deseo reservar un cupo para la *Gran Clase Modelo del 28 de Noviembre* en la nueva *Sede Colegio Buenas Nuevas* (San Miguel). ¿Cuáles son los horarios exactos por categoría?`
+                    `¡Hola Campeones Lima! Deseo reservar un cupo para la *Clase Modelo del ${formatearFechaCorta(eventoClaseSede.fecha)}* en la *Sede ${sede.nombre}*. ¿Cuáles son los horarios exactos por categoría?`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#F7B52C] to-[#ffc247] hover:from-[#ffc247] hover:to-[#F7B52C] text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-xl shadow-[#F7B52C]/30 hover:shadow-[#F7B52C]/50 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer text-center"
                 >
                   <img src="/whatsapp.png" alt="WhatsApp" className="w-5 h-5 object-contain" />
-                  <span>Inscribirme al 28 de Noviembre</span>
+                  <span>Inscribirme a la Clase ({formatearFechaCorta(eventoClaseSede.fecha)})</span>
                 </a>
                 <span className="text-[10px] text-slate-400 font-medium text-center sm:text-right">
                   Reserva inmediata vía WhatsApp oficial

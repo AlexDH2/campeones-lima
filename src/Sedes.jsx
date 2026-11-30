@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import { estaSuspendida } from './domain';
+import { estaSuspendida, esClaseModeloVigente, formatearFechaCorta } from './domain';
 import { useSedes, useConfiguracionClaves, useWhatsAppGlobal } from './queries';
 
 const normalizarCoordenada = (val, defecto = 50) => {
@@ -60,7 +60,13 @@ const aTitleCase = (str) => {
 export default function Sedes() {
   const WHATSAPP_PHONE = useWhatsAppGlobal();
   const { data: sedes = [], isLoading: cargandoSedes } = useSedes();
-  const { data: configMap = {}, isLoading: cargandoConfig } = useConfiguracionClaves(['banner_canchas_sedes']);
+  const { data: configMap = {}, isLoading: cargandoConfig } = useConfiguracionClaves(['banner_canchas_sedes', 'clases_modelo_sedes']);
+
+  const clasesModeloSedes = useMemo(() => {
+    return (configMap.clases_modelo_sedes && typeof configMap.clases_modelo_sedes === 'object')
+      ? configMap.clases_modelo_sedes
+      : {};
+  }, [configMap.clases_modelo_sedes]);
 
   const cargando = cargandoSedes || cargandoConfig;
   const [busqueda, setBusqueda] = useState('');
@@ -357,6 +363,10 @@ export default function Sedes() {
               const nombreLimpio = aTitleCase(s.nombre);
               const distritoLimpio = aTitleCase(aMinusculasLimpio(s.distrito));
 
+              // Evento de clase modelo dinámico configurado por el admin
+              const eventoClase = clasesModeloSedes[s.nombre] || (esBN ? { fecha: '2026-11-28', activo: true } : null);
+              const tieneClaseVigente = esClaseModeloVigente(eventoClase);
+
               return (
                 <div 
                   key={s.id} 
@@ -395,9 +405,13 @@ export default function Sedes() {
                       </span>
 
                       {/* BADGES ESPECIALES */}
-                      {esBN ? (
+                      {tieneClaseVigente ? (
                         <span className="absolute top-3 right-3 bg-gradient-to-r from-[#F7B52C] to-[#ffc247] text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-lg shadow-md flex items-center gap-1 animate-pulse">
-                          ⭐ ¡NUEVA SEDE! · 28 Nov
+                          ⭐ ¡CLASE MODELO! · {formatearFechaCorta(eventoClase.fecha)}
+                        </span>
+                      ) : esBN ? (
+                        <span className="absolute top-3 right-3 bg-gradient-to-r from-[#F7B52C] to-[#ffc247] text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-lg shadow-md flex items-center gap-1">
+                          ⭐ ¡NUEVA SEDE!
                         </span>
                       ) : esFatima ? (
                         <span className="absolute top-3 right-3 bg-cyan-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-lg shadow-md flex items-center gap-1">
@@ -465,12 +479,16 @@ export default function Sedes() {
                     <Link
                       to={`/sedes/${s.id}`}
                       className={`w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg transition-all cursor-pointer group-hover:shadow-[0_4px_20px_rgba(0,180,167,0.3)] ${
-                        esBN 
+                        tieneClaseVigente || esBN 
                           ? 'bg-[#F7B52C] hover:bg-[#ffc247] text-slate-950' 
                           : 'bg-[#00B4A7] hover:bg-[#00c9ba] text-slate-950'
                       }`}
                     >
-                      <span>{esBN ? 'Ver Clase 28 Nov & Horarios' : 'Ver Fotos, Cancha & Horarios'}</span>
+                      <span>
+                        {tieneClaseVigente 
+                          ? `Ver Clase ${formatearFechaCorta(eventoClase.fecha)} & Horarios` 
+                          : 'Ver Fotos, Cancha & Horarios'}
+                      </span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   </div>
