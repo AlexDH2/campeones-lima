@@ -21,7 +21,9 @@ export default function Tienda() {
   const [deporteActivo, setDeporteActivo] = useState('TODOS');
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
 
-  const categorias = ['Todas', 'Uniformes & Ropa', 'Balones & Accesorios', 'Protección & Rodilleras'];
+  const categorias = ['Todas', ...Array.from(new Set(productos.map(p => p.categoria).filter(Boolean)))];
+  const deportesPresentes = Array.from(new Set(productos.map(p => p.deporte || 'General').filter(Boolean)));
+  const deportes = ['TODOS', ...deportesPresentes];
 
   const productosFiltrados = productos.filter(p => {
     const matchCat = categoriaActiva === 'Todas' || p.categoria === categoriaActiva;
@@ -66,13 +68,13 @@ export default function Tienda() {
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-              Uniformes oficiales de competencia, balones de entrenamiento y accesorios para atletas de básquetbol, vóley y fútbol.
+              Indumentaria oficial, balones de entrenamiento y accesorios deportivos de Campeones Lima.
             </p>
           </div>
         </header>
       )}
 
-      <main className={`max-w-6xl mx-auto px-4 sm:px-6 ${productoSeleccionado ? 'pt-24 sm:pt-32' : 'py-10'} space-y-8 relative z-10 min-h-[50vh]`}>
+      <main className={`max-w-6xl mx-auto px-4 sm:px-6 ${productoSeleccionado ? 'pt-28 sm:pt-36 lg:pt-40 pb-12' : 'py-10'} space-y-8 relative z-10 min-h-[50vh]`}>
         {productoSeleccionado ? (
           <ProductoDetalleVista 
             producto={productoSeleccionado} 
@@ -98,22 +100,24 @@ export default function Tienda() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs font-bold text-slate-400 uppercase mr-1">Deporte:</span>
-                {['TODOS', 'General', 'Voleibol', 'Básquetbol'].map(dep => (
-                  <button
-                    key={dep}
-                    onClick={() => setDeporteActivo(dep)}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer ${
-                      deporteActivo === dep
-                        ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] shadow-lg'
-                        : 'bg-[#040914] text-slate-400 border-slate-800 hover:border-slate-700'
-                    }`}
-                  >
-                    {dep}
-                  </button>
-                ))}
-              </div>
+              {deportesPresentes.length > 1 && (
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-xs font-bold text-slate-400 uppercase mr-1">Deporte:</span>
+                  {deportes.map(dep => (
+                    <button
+                      key={dep}
+                      onClick={() => setDeporteActivo(dep)}
+                      className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer ${
+                        deporteActivo === dep
+                          ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] shadow-lg'
+                          : 'bg-[#040914] text-slate-400 border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      {dep}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* LISTADO DE PRODUCTOS */}

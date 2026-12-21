@@ -127,13 +127,13 @@ export default function AdminDashboard({ alCambiarPestaña }) {
     <div className="space-y-8 max-w-6xl animate-in fade-in duration-300">
       
       {/* BIENVENIDA */}
-      <div className="bg-gradient-to-r from-[#0A233D] via-[#071527] to-[#040914] border border-[#00B4A7]/30 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#071527] border border-slate-800 rounded-2xl p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
         <div className="space-y-1 relative z-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00B4A7]/10 border border-[#00B4A7]/30 text-[11px] font-black text-[#00B4A7] uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#F7B52C]" /> Panel de Mando Oficial · Campeones Lima
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00B4A7]/10 text-[11px] font-bold text-[#00B4A7] uppercase tracking-wider">
+            <Sparkles className="w-3 h-3 text-[#F7B52C]" /> Panel de Mando
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black text-white">Panel de Administración</h1>
-          <p className="text-xs sm:text-sm text-slate-300 capitalize font-medium">
+          <h1 className="text-xl sm:text-2xl font-black text-white">Panel de Administración</h1>
+          <p className="text-xs text-slate-400 capitalize font-medium">
             📅 {fechaHoyTexto}
           </p>
         </div>
@@ -142,16 +142,16 @@ export default function AdminDashboard({ alCambiarPestaña }) {
           <button
             type="button"
             onClick={cargarMetricas}
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors border border-slate-700"
+            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors border border-slate-700/60"
             title="Actualizar datos"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-3.5 h-3.5" />
           </button>
           <a
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="px-4 py-2.5 rounded-xl bg-[#00B4A7] hover:bg-[#00c9ba] text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-lg shadow-[#00B4A7]/25 transition-all"
+            className="px-3.5 py-2 rounded-xl bg-[#00B4A7] hover:bg-[#00c9ba] text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
           >
             <span>Ver Web en Vivo</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -160,22 +160,22 @@ export default function AdminDashboard({ alCambiarPestaña }) {
       </div>
 
       {/* KPIS */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-[#071527] border border-slate-800 shadow-xl space-y-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#071527] border border-slate-800 space-y-1.5 shadow-sm">
           <div className="flex justify-between items-center text-slate-400">
-            <span className="text-[11px] font-black uppercase tracking-wider">Sedes Activas</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Sedes Activas</span>
             <MapPin className="w-4 h-4 text-[#00B4A7]" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white font-mono">{sedes.length}</span>
+            <span className="text-2xl sm:text-3xl font-black text-white font-mono">{sedes.length}</span>
             <span className="text-xs font-bold text-emerald-400">({sedesNormales.length} normales)</span>
           </div>
           {sedesSuspendidas.length > 0 ? (
-            <p className="text-[10px] text-red-400 font-bold flex items-center gap-1 animate-pulse">
+            <p className="text-[10px] text-red-400 font-bold flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" /> {sedesSuspendidas.length} suspendida(s) hoy
             </p>
           ) : (
-            <p className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
+            <p className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3" /> Todas entrenando normal
             </p>
           )}
@@ -183,68 +183,68 @@ export default function AdminDashboard({ alCambiarPestaña }) {
 
         <div 
           onClick={() => alCambiarPestaña('trabaja')}
-          className="p-5 rounded-3xl bg-[#071527] border border-slate-800 shadow-xl space-y-2 cursor-pointer hover:border-[#F7B52C] transition-all group"
+          className="p-4 sm:p-5 rounded-2xl bg-[#071527] border border-slate-800 space-y-1.5 cursor-pointer hover:border-slate-700 transition-colors group shadow-sm"
         >
           <div className="flex justify-between items-center text-slate-400">
-            <span className="text-[11px] font-black uppercase tracking-wider group-hover:text-[#F7B52C]">Postulaciones CV</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider group-hover:text-white">Postulaciones CV</span>
             <Briefcase className="w-4 h-4 text-[#F7B52C]" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white font-mono">{postulacionesCount}</span>
+            <span className="text-2xl sm:text-3xl font-black text-white font-mono">{postulacionesCount}</span>
             <span className="text-xs text-slate-400 font-bold">candidatos</span>
           </div>
           <p className="text-[10px] text-slate-400 flex items-center gap-1 group-hover:text-white">
-            <span>Revisar bandeja de entrenadores</span>
+            <span>Revisar entrenadores</span>
             <ArrowRight className="w-3 h-3" />
           </p>
         </div>
 
         <div 
           onClick={() => alCambiarPestaña('precios')}
-          className="p-5 rounded-3xl bg-[#071527] border border-slate-800 shadow-xl space-y-2 cursor-pointer hover:border-cyan-400 transition-all group"
+          className="p-4 sm:p-5 rounded-2xl bg-[#071527] border border-slate-800 space-y-1.5 cursor-pointer hover:border-slate-700 transition-colors group shadow-sm"
         >
           <div className="flex justify-between items-center text-slate-400">
-            <span className="text-[11px] font-black uppercase tracking-wider group-hover:text-cyan-400">Promociones</span>
-            <Flame className="w-4 h-4 text-cyan-400" />
+            <span className="text-[10px] font-bold uppercase tracking-wider group-hover:text-white">Promociones</span>
+            <Flame className="w-4 h-4 text-[#F7B52C]" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white font-mono">{promociones.length}</span>
-            <span className="text-xs text-cyan-400 font-bold">vigentes</span>
+            <span className="text-2xl sm:text-3xl font-black text-white font-mono">{promociones.length}</span>
+            <span className="text-xs text-[#F7B52C] font-bold">vigentes</span>
           </div>
           <p className="text-[10px] text-slate-400 flex items-center gap-1 group-hover:text-white">
-            <span>Gestionar tarifas y descuentos</span>
+            <span>Gestionar tarifas</span>
             <ArrowRight className="w-3 h-3" />
           </p>
         </div>
 
         <div 
           onClick={() => alCambiarPestaña('eventos')}
-          className="p-5 rounded-3xl bg-[#071527] border border-slate-800 shadow-xl space-y-2 cursor-pointer hover:border-purple-400 transition-all group"
+          className="p-4 sm:p-5 rounded-2xl bg-[#071527] border border-slate-800 space-y-1.5 cursor-pointer hover:border-slate-700 transition-colors group shadow-sm"
         >
           <div className="flex justify-between items-center text-slate-400">
-            <span className="text-[11px] font-black uppercase tracking-wider group-hover:text-purple-400">Torneos & Eventos</span>
-            <Calendar className="w-4 h-4 text-purple-400" />
+            <span className="text-[10px] font-bold uppercase tracking-wider group-hover:text-white">Torneos & Eventos</span>
+            <Calendar className="w-4 h-4 text-[#00B4A7]" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white font-mono">{eventosCount}</span>
-            <span className="text-xs text-purple-400 font-bold">publicados</span>
+            <span className="text-2xl sm:text-3xl font-black text-white font-mono">{eventosCount}</span>
+            <span className="text-xs text-[#00B4A7] font-bold">publicados</span>
           </div>
           <p className="text-[10px] text-slate-400 flex items-center gap-1 group-hover:text-white">
-            <span>Ver calendario y bases</span>
+            <span>Ver torneos</span>
             <ArrowRight className="w-3 h-3" />
           </p>
         </div>
       </div>
 
       {/* ESTADO DE SEDES */}
-      <div className="bg-[#071527] border border-slate-800 p-6 sm:p-8 rounded-3xl space-y-5 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+      <div className="bg-[#071527] border border-slate-800 p-5 sm:p-6 rounded-2xl space-y-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3.5">
           <div>
-            <h2 className="text-base font-black text-white flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#00B4A7]" /> Estado de Canchas y Sedes en Vivo
+            <h2 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-[#00B4A7]" /> Estado de Canchas y Sedes en Vivo
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Pausa o reactiva los entrenamientos de hoy de cualquier coliseo con un solo clic.
+              Pausa o reactiva los entrenamientos de hoy con un solo clic.
             </p>
           </div>
           <button
@@ -257,7 +257,7 @@ export default function AdminDashboard({ alCambiarPestaña }) {
           </button>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {sedes.map(s => {
             const suspendida = s.clases_suspendidas === true;
             const estaCargando = actualizandoSede === s.id;
@@ -265,23 +265,23 @@ export default function AdminDashboard({ alCambiarPestaña }) {
             return (
               <div 
                 key={s.id} 
-                className={`p-4 rounded-2xl border transition-all flex flex-col justify-between space-y-3 ${
+                className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between space-y-3 ${
                   suspendida 
-                    ? 'bg-red-950/20 border-red-500/40 shadow-lg shadow-red-950/20' 
-                    : 'bg-[#040914] border-slate-800'
+                    ? 'bg-red-950/20 border-red-500/40' 
+                    : 'bg-[#040914] border-slate-800/80 hover:border-slate-700'
                 }`}
               >
                 <div>
                   <div className="flex justify-between items-start mb-1">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#00B4A7]/10 text-[#00B4A7]">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
                       {s.distrito}
                     </span>
                     {suspendida ? (
-                      <span className="bg-red-600 text-white font-black text-[9px] px-2 py-0.5 rounded shadow flex items-center gap-1 animate-pulse">
+                      <span className="bg-red-600/90 text-white font-bold text-[9px] px-2 py-0.5 rounded flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" /> Suspendida
                       </span>
                     ) : (
-                      <span className="bg-emerald-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded shadow flex items-center gap-1">
+                      <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 font-bold text-[9px] px-2 py-0.5 rounded flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" /> Normal
                       </span>
                     )}
@@ -298,7 +298,7 @@ export default function AdminDashboard({ alCambiarPestaña }) {
                   type="button"
                   disabled={estaCargando}
                   onClick={() => handleToggleSuspensionRapida(s)}
-                  className={`w-full py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`w-full py-1.5 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     suspendida
                       ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
                       : 'bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25'

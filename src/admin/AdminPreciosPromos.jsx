@@ -30,7 +30,7 @@ import {
   Clock
 } from 'lucide-react';
 import { supabase } from '../supabase';
-import { esClaseModeloVigente, formatearFechaCorta, fechaLima } from '../domain';
+import { esClaseModeloVigente, formatearFechaCorta, fechaLima, obtenerIconoDeporte } from '../domain';
 
 export default function AdminPreciosPromos() {
   const { mostrarToast } = useToast();
@@ -722,30 +722,30 @@ export default function AdminPreciosPromos() {
       </div>
 
       {/* =========================================================================
-          🔥 BARRA DE FILTRO POR SEDE ULTRA-PROMINENTE (PESTAÑAS CON CONTADOR)
+          BARRA DE FILTRO POR SEDE (PESTAÑAS CON CONTADOR)
          ========================================================================= */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-[#071527] border-2 border-[#00B4A7]/50 shadow-xl space-y-2">
+      <div className="p-3 sm:p-4 rounded-2xl bg-[#071527] border border-slate-800 space-y-2 shadow-sm">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-black uppercase text-[#00B4A7] tracking-wider flex items-center gap-1.5">
-            <Filter className="w-4 h-4 text-[#F7B52C]" /> Filtrar por Sede Deportiva:
+          <span className="text-xs font-bold uppercase text-slate-300 tracking-wider flex items-center gap-1.5">
+            <Filter className="w-3.5 h-3.5 text-[#00B4A7]" /> Filtrar por Sede:
           </span>
 
           <span className="text-[11px] text-slate-400 font-mono">
             {filtroSedeAdmin === 'TODAS' 
-              ? `Mostrando todas (${promociones.length} tarjetas)` 
-              : `Sede activa: ${filtroSedeAdmin} (${promocionesFiltradasAdmin.length} tarjetas)`}
+              ? `Todas (${promociones.length} tarjetas)` 
+              : `${filtroSedeAdmin} (${promocionesFiltradasAdmin.length})`}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           {/* BOTÓN TODAS */}
           <button
             type="button"
             onClick={() => setFiltroSedeAdmin('TODAS')}
-            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
               filtroSedeAdmin === 'TODAS'
-                ? 'bg-[#00B4A7] text-slate-950 border-[#00B4A7] shadow-lg shadow-[#00B4A7]/30 scale-105'
-                : 'bg-[#040914] text-slate-300 border-slate-700 hover:text-white hover:border-slate-500'
+                ? 'bg-[#00B4A7] text-slate-950 border-[#00B4A7] font-black shadow-sm'
+                : 'bg-[#040914] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
             }`}
           >
             Todas ({promociones.length})
@@ -762,24 +762,24 @@ export default function AdminPreciosPromos() {
                 key={s.id}
                 type="button"
                 onClick={() => setFiltroSedeAdmin(s.nombre)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
                   estaActivo
-                    ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] shadow-lg shadow-[#F7B52C]/30 font-black scale-105'
-                    : 'bg-[#040914] text-slate-300 border-slate-800 hover:text-white hover:border-slate-600'
+                    ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] font-black shadow-sm'
+                    : 'bg-[#040914] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
                 }`}
               >
                 <span>📍 {s.nombre}</span>
                 
                 {/* Contador de tarjetas */}
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-black ${
-                  estaActivo ? 'bg-slate-950 text-[#F7B52C]' : 'bg-[#071527] text-slate-400 border border-slate-700'
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono font-bold ${
+                  estaActivo ? 'bg-slate-950/80 text-[#F7B52C]' : 'bg-[#071527] text-slate-400'
                 }`}>
                   {cantidad}
                 </span>
 
                 {/* Puntito verde si ya tiene banner subido */}
                 {tieneBanner && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" title="Banner oficial cargado" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Banner oficial cargado" />
                 )}
               </button>
             );
@@ -790,18 +790,18 @@ export default function AdminPreciosPromos() {
       {/* =========================================================================
           1. BANNERS PROMOCIONALES (FILTRADO POR LA SEDE ELEGIDA)
          ========================================================================= */}
-      <div className="bg-[#071527] border-2 border-[#F7B52C]/60 rounded-3xl shadow-2xl overflow-hidden">
+      <div className="bg-[#071527] border border-slate-800 hover:border-slate-700/80 rounded-2xl shadow-sm overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSeccion('bannersSedes')}
-          className="w-full p-5 sm:p-6 flex items-center justify-between text-left hover:bg-slate-800/40 transition-colors cursor-pointer"
+          className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-slate-800/30 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#F7B52C]/15 text-[#F7B52C]">
-              <Sparkles className="w-5 h-5" />
+            <div className="p-2 rounded-xl bg-[#F7B52C]/10 text-[#F7B52C]">
+              <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-black text-white">
+              <h2 className="text-sm sm:text-base font-black text-white">
                 Banners Oficiales (Flyers por Sede)
               </h2>
               <p className="text-xs text-slate-400">
@@ -815,9 +815,9 @@ export default function AdminPreciosPromos() {
         </button>
 
         {seccionAbierta.bannersSedes && (
-          <div className="p-5 sm:p-6 pt-0 space-y-5 border-t border-slate-800/80 text-xs">
+          <div className="p-4 sm:p-5 pt-0 space-y-4 border-t border-slate-800/80 text-xs">
             {/* BARRA DE ACCIÓN RÁPIDA MASIVA */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-[#040914] rounded-2xl border border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 bg-[#040914] rounded-xl border border-slate-800/80">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#F7B52C]" /> Acciones rápidas para promociones:
@@ -826,20 +826,20 @@ export default function AdminPreciosPromos() {
                   ({Object.keys(bannersSedes).filter(k => (bannersSedes[k]?.flyer_url || bannersSedes[k]?.flyer_basquet_url || bannersSedes[k]?.flyer_voley_url) && bannersSedes[k]?.activo !== false).length} sedes activas)
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handlePausarTodasLasPromociones}
-                  className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-102"
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                   title="Oculta las promociones de todas las sedes en la web sin borrar los flyers"
                 >
                   <EyeOff className="w-3.5 h-3.5" />
-                  Pausar todas (Ocultar)
+                  Pausar todas
                 </button>
                 <button
                   type="button"
                   onClick={handleActivarTodasLasPromociones}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-102"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                   title="Vuelve a mostrar los flyers en la web"
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -848,7 +848,7 @@ export default function AdminPreciosPromos() {
                 <button
                   type="button"
                   onClick={handleEliminarTodasLasPromociones}
-                  className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-102"
+                  className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                   title="Elimina todos los flyers de promoción de todas las sedes"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -903,9 +903,10 @@ export default function AdminPreciosPromos() {
                     return (
                       <div className="flex-1 space-y-1.5 flex flex-col">
                         <p className="text-[10px] font-bold text-center text-slate-400 uppercase tracking-wider">{titulo}</p>
-                        <label className="flex-1 rounded-xl border-2 border-dashed border-slate-800 hover:border-[#00B4A7] bg-slate-950/40 flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-white transition-all cursor-pointer p-2 text-center min-h-[140px]">
-                          {estaSubiendoSlot ? <Loader2 className="w-5 h-5 animate-spin text-[#00B4A7]" /> : <Upload className="w-5 h-5 text-[#F7B52C]" />}
-                          <span className="font-bold text-[10px] text-white">Subir</span>
+                        <label className="flex-1 rounded-xl border border-dashed border-slate-800 hover:border-[#00B4A7] bg-slate-900/30 hover:bg-slate-900/60 flex flex-col items-center justify-center gap-1.5 text-slate-400 hover:text-white transition-all cursor-pointer p-3 text-center min-h-[110px]">
+                          {estaSubiendoSlot ? <Loader2 className="w-4 h-4 animate-spin text-[#00B4A7]" /> : <Upload className="w-4 h-4 text-slate-400 hover:text-[#00B4A7]" />}
+                          <span className="font-semibold text-[11px] text-slate-300">Subir flyer</span>
+                          <span className="text-[9px] text-slate-500 font-normal">Formato vertical</span>
                           <input
                             type="file"
                             accept="image/*"
@@ -921,8 +922,8 @@ export default function AdminPreciosPromos() {
                   return (
                     <div
                       key={s.id}
-                      className={`p-4 rounded-2xl border-2 flex flex-col justify-between space-y-3 transition-all ${
-                        esActivo ? 'bg-[#040914] border-slate-700' : 'bg-[#040914]/60 border-dashed border-slate-800 opacity-75'
+                      className={`p-3.5 rounded-xl border flex flex-col justify-between space-y-3 transition-all ${
+                        esActivo ? 'bg-[#040914] border-slate-800/90 hover:border-slate-700 shadow-sm' : 'bg-[#040914]/60 border-dashed border-slate-800/80 opacity-75'
                       }`}
                     >
                       <div>
@@ -991,18 +992,18 @@ export default function AdminPreciosPromos() {
       {/* =========================================================================
           2. EDITOR DE TEXTOS Y PRECIOS DE LAS TARJETAS (FILTRADO POR SEDE)
          ========================================================================= */}
-      <div id="editor-tarjetas-promos" className="bg-[#071527] border-2 border-[#00B4A7]/60 rounded-3xl shadow-2xl overflow-hidden">
+      <div id="editor-tarjetas-promos" className="bg-[#071527] border border-slate-800 hover:border-slate-700/80 rounded-2xl shadow-sm overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSeccion('tarjetasPromos')}
-          className="w-full p-5 sm:p-6 flex items-center justify-between text-left hover:bg-slate-800/40 transition-colors cursor-pointer"
+          className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-slate-800/30 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#00B4A7]/15 text-[#00B4A7]">
-              <Edit2 className="w-5 h-5" />
+            <div className="p-2 rounded-xl bg-[#00B4A7]/10 text-[#00B4A7]">
+              <Edit2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-black text-white">
+              <h2 className="text-sm sm:text-base font-black text-white">
                 Tarjetas de Promoción ({promocionesFiltradasAdmin.length} mostradas)
               </h2>
               <p className="text-xs text-slate-400">
@@ -1016,14 +1017,14 @@ export default function AdminPreciosPromos() {
         </button>
 
         {seccionAbierta.tarjetasPromos && (
-          <div className="p-5 sm:p-6 pt-0 space-y-6 border-t border-slate-800/80 text-xs">
+          <div className="p-4 sm:p-5 pt-0 space-y-5 border-t border-slate-800/80 text-xs">
             
             {/* FORMULARIO EDITAR / CREAR TARJETA */}
-            <form onSubmit={handleGuardarTarjetaPromo} className="p-5 bg-[#040914] rounded-2xl border border-slate-800 space-y-4">
+            <form onSubmit={handleGuardarTarjetaPromo} className="p-4 bg-[#040914] rounded-xl border border-slate-800/80 space-y-3.5">
               <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                <span className="text-xs font-black uppercase text-[#F7B52C] flex items-center gap-1.5">
-                  {promoEnEdicionId ? <Edit2 className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                  {promoEnEdicionId ? 'Editando Textos de la Tarjeta' : `+ Agregar Tarjeta ${filtroSedeAdmin !== 'TODAS' ? `a ${filtroSedeAdmin}` : ''}`}
+                <span className="text-xs font-bold uppercase text-slate-200 flex items-center gap-1.5">
+                  {promoEnEdicionId ? <Edit2 className="w-3.5 h-3.5 text-[#F7B52C]" /> : <Plus className="w-3.5 h-3.5 text-[#00B4A7]" />}
+                  <span>{promoEnEdicionId ? 'Editando Textos de la Tarjeta' : `Nueva Tarjeta de Promoción ${filtroSedeAdmin !== 'TODAS' ? `(${filtroSedeAdmin})` : ''}`}</span>
                 </span>
 
                 {promoEnEdicionId && (
@@ -1046,7 +1047,7 @@ export default function AdminPreciosPromos() {
                     placeholder="Ej. PROMO X3 (3 MESES) - LICEO NAVAL"
                     value={formPromo.titulo}
                     onChange={e => setFormPromo({ ...formPromo, titulo: e.target.value })}
-                    className="w-full bg-[#071527] border border-slate-800 p-2.5 rounded-xl text-white font-bold"
+                    className="w-full bg-[#071527] border border-slate-800 focus:border-[#00B4A7] p-2.5 rounded-xl text-white font-medium text-xs focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -1055,7 +1056,7 @@ export default function AdminPreciosPromos() {
                   <select
                     value={formPromo.sede}
                     onChange={e => setFormPromo({ ...formPromo, sede: e.target.value })}
-                    className="w-full bg-[#071527] border border-slate-800 p-2.5 rounded-xl text-white font-bold cursor-pointer"
+                    className="w-full bg-[#071527] border border-slate-800 focus:border-[#00B4A7] p-2.5 rounded-xl text-white font-medium text-xs cursor-pointer focus:outline-none transition-colors"
                   >
                     <option value="">Todas las Sedes</option>
                     {sedes.map(s => (
@@ -1074,7 +1075,7 @@ export default function AdminPreciosPromos() {
                     placeholder="Ej. S/ 450 o S/ 550 con uniforme"
                     value={formPromo.valor_beneficio}
                     onChange={e => setFormPromo({ ...formPromo, valor_beneficio: e.target.value })}
-                    className="w-full bg-[#071527] border border-slate-800 p-2.5 rounded-xl text-[#F7B52C] font-mono font-bold"
+                    className="w-full bg-[#071527] border border-slate-800 focus:border-[#F7B52C] p-2.5 rounded-xl text-[#F7B52C] font-mono font-bold text-xs focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -1084,8 +1085,8 @@ export default function AdminPreciosPromos() {
                     <button
                       type="button"
                       onClick={() => setFormPromo({ ...formPromo, es_permanente: !formPromo.es_permanente })}
-                      className={`px-3 py-2 rounded-xl font-bold text-xs border cursor-pointer ${
-                        formPromo.es_permanente ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C]' : 'bg-[#071527] text-slate-400 border-slate-800'
+                      className={`px-3 py-2 rounded-xl font-bold text-xs border cursor-pointer transition-all ${
+                        formPromo.es_permanente ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C]' : 'bg-[#071527] text-slate-400 border-slate-800 hover:text-white'
                       }`}
                     >
                       {formPromo.es_permanente ? 'Permanente' : 'Con Fecha'}
@@ -1095,7 +1096,7 @@ export default function AdminPreciosPromos() {
                         type="date"
                         value={formPromo.valido_hasta}
                         onChange={e => setFormPromo({ ...formPromo, valido_hasta: e.target.value })}
-                        className="w-full bg-[#071527] border border-slate-800 p-2 rounded-xl text-white font-mono"
+                        className="w-full bg-[#071527] border border-slate-800 p-2 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-[#00B4A7]"
                       />
                     )}
                   </div>
@@ -1111,7 +1112,7 @@ export default function AdminPreciosPromos() {
                   placeholder="Ej. Plan trimestral para Básquetbol (10 a 13 años). Días: Lunes, Miércoles y Viernes..."
                   value={formPromo.descripcion}
                   onChange={e => setFormPromo({ ...formPromo, descripcion: e.target.value })}
-                  className="w-full bg-[#071527] border border-slate-800 p-2.5 rounded-xl text-white"
+                  className="w-full bg-[#071527] border border-slate-800 focus:border-[#00B4A7] p-2.5 rounded-xl text-white text-xs leading-relaxed focus:outline-none transition-colors"
                 />
               </div>
 
@@ -1120,7 +1121,7 @@ export default function AdminPreciosPromos() {
                   <button
                     type="button"
                     onClick={handleCancelarEdicionPromo}
-                    className="px-4 py-2 text-slate-400 hover:text-white font-bold"
+                    className="px-4 py-2 text-slate-400 hover:text-white font-bold text-xs"
                   >
                     Cancelar
                   </button>
@@ -1128,10 +1129,10 @@ export default function AdminPreciosPromos() {
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-[#00B4A7] hover:bg-[#00c9ba] text-slate-950 font-black uppercase tracking-wider rounded-xl shadow cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2.5 bg-[#00B4A7] hover:bg-[#00c9ba] text-slate-950 font-bold uppercase tracking-wider text-xs rounded-xl shadow cursor-pointer flex items-center gap-1.5 transition-all"
                 >
                   <Check className="w-4 h-4" />
-                  <span>{promoEnEdicionId ? 'Guardar Cambios de la Tarjeta' : '+ Guardar Nueva Tarjeta'}</span>
+                  <span>{promoEnEdicionId ? 'Guardar Cambios' : 'Guardar Tarjeta'}</span>
                 </button>
               </div>
             </form>
@@ -1139,7 +1140,7 @@ export default function AdminPreciosPromos() {
             {/* =========================================================================
                 BARRA DE BÚSQUEDA Y FILTRADO RÁPIDO DE TARJETAS POR SEDE
                ========================================================================= */}
-            <div className="p-4 bg-[#040914] rounded-2xl border border-slate-800 space-y-3 shadow-lg">
+            <div className="p-3.5 bg-[#040914] rounded-xl border border-slate-800/80 space-y-2.5 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 {/* SELECTOR RÁPIDO DE SEDE */}
                 <div className="flex-1">
@@ -1299,47 +1300,47 @@ export default function AdminPreciosPromos() {
                   {promocionesFiltradasAdmin.map(p => (
                   <div
                     key={p.id}
-                    className={`p-4 rounded-2xl border-2 flex flex-col justify-between space-y-3 transition-all ${
+                    className={`p-3.5 rounded-xl border flex flex-col justify-between space-y-2.5 transition-all ${
                       promoEnEdicionId === p.id 
-                        ? 'bg-[#071527] border-[#F7B52C] ring-2 ring-[#F7B52C]/40' 
-                        : 'bg-[#040914] border-slate-800'
+                        ? 'bg-[#071527] border-[#F7B52C] ring-1 ring-[#F7B52C]/40' 
+                        : 'bg-[#040914] border-slate-800 hover:border-slate-700 shadow-sm'
                     }`}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
                         <h4 className="font-bold text-white text-xs leading-snug">{p.titulo}</h4>
-                        <span className="font-mono font-black text-[11px] px-2 py-0.5 rounded bg-[#F7B52C] text-slate-950 shrink-0">
+                        <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-amber-500/10 text-[#F7B52C] border border-[#F7B52C]/30 shrink-0">
                           {p.valor_beneficio}
                         </span>
                       </div>
 
                       {p.descripcion && (
-                        <p className="text-slate-300 text-[11px] line-clamp-2 whitespace-pre-line">{p.descripcion}</p>
+                        <p className="text-slate-400 text-xs line-clamp-2 whitespace-pre-line leading-relaxed">{p.descripcion}</p>
                       )}
 
                       {p.sede && (
-                        <span className="inline-block text-[10px] text-[#00B4A7] font-bold">
-                          📍 Sede: {p.sede}
+                        <span className="inline-flex items-center gap-1 text-[10px] text-[#00B4A7] bg-[#00B4A7]/10 border border-[#00B4A7]/20 px-2 py-0.5 rounded-md font-semibold">
+                          📍 {p.sede}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
                       <button
                         type="button"
                         onClick={() => handleIniciarEditarPromo(p)}
-                        className="px-3 py-1.5 rounded-lg bg-[#F7B52C]/15 hover:bg-[#F7B52C]/25 text-[#F7B52C] font-bold flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white font-medium text-xs flex items-center gap-1.5 cursor-pointer border border-slate-700/60 transition-colors"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
-                        <span>Editar Textos / Precios</span>
+                        <Edit2 className="w-3 h-3 text-[#F7B52C]" />
+                        <span>Editar</span>
                       </button>
 
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleToggleVisibilidadTarjeta(p.id, p.visible_en_web !== false)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800 cursor-pointer"
-                          title={p.visible_en_web !== false ? "Visible" : "Oculta"}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 cursor-pointer transition-colors"
+                          title={p.visible_en_web !== false ? "Visible en web" : "Oculta en web"}
                         >
                           {p.visible_en_web !== false ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500" />}
                         </button>
@@ -1347,7 +1348,7 @@ export default function AdminPreciosPromos() {
                         <button
                           type="button"
                           onClick={() => handleEliminarTarjetaPromo(p.id)}
-                          className="p-1.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-950/40 cursor-pointer"
+                          className="p-1.5 rounded-lg text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 cursor-pointer transition-colors"
                           title="Eliminar tarjeta"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1367,23 +1368,23 @@ export default function AdminPreciosPromos() {
       {/* =========================================================================
           3. CLASES MODELO GRATUITAS & EVENTOS POR SEDE (DESACTIVACIÓN AUTOMÁTICA)
          ========================================================================= */}
-      <div id="editor-clases-modelo" className="bg-[#071527] border-2 border-[#F7B52C]/60 rounded-3xl shadow-2xl overflow-hidden">
+      <div id="editor-clases-modelo" className="bg-[#071527] border border-slate-800 hover:border-slate-700/80 rounded-2xl shadow-sm overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSeccion('claseModelo')}
-          className="w-full p-5 sm:p-6 flex items-center justify-between text-left hover:bg-slate-800/40 transition-colors cursor-pointer"
+          className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-slate-800/30 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#F7B52C]/15 text-[#F7B52C]">
-              <CalendarIcon className="w-5 h-5" />
+            <div className="p-2 rounded-xl bg-[#F7B52C]/10 text-[#F7B52C]">
+              <CalendarIcon className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-black text-white">
+                <h2 className="text-sm sm:text-base font-black text-white">
                   Clases Modelo Gratuitas & Eventos por Sede
                 </h2>
                 <span className="px-2 py-0.5 rounded-full bg-[#00B4A7]/15 text-[#00B4A7] font-mono text-[10px] font-bold border border-[#00B4A7]/30">
-                  Desactivación Automática
+                  Auto-desactivación
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -1395,12 +1396,12 @@ export default function AdminPreciosPromos() {
         </button>
 
         {seccionAbierta.claseModelo && (
-          <div className="p-5 sm:p-6 pt-0 space-y-6 border-t border-slate-800/80 text-xs">
+          <div className="p-4 sm:p-5 pt-0 space-y-5 border-t border-slate-800/80 text-xs">
             
             {/* FORMULARIO AGREGAR / EDITAR CLASE MODELO */}
-            <form onSubmit={handleGuardarClaseModelo} className="p-5 bg-[#040914] rounded-2xl border border-slate-800 space-y-4 shadow-xl">
+            <form onSubmit={handleGuardarClaseModelo} className="p-4 bg-[#040914] rounded-xl border border-slate-800/80 space-y-3.5 shadow-sm">
               <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                <span className="text-xs font-black uppercase text-[#F7B52C] flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase text-[#F7B52C] flex items-center gap-1.5">
                   {sedeEnEdicionClase ? <Edit2 className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                   {sedeEnEdicionClase ? `Editando Clase Modelo de ${sedeEnEdicionClase}` : '+ Programar Nueva Clase Modelo Gratuita'}
                 </span>
@@ -1471,32 +1472,36 @@ export default function AdminPreciosPromos() {
                 {/* DISCIPLINAS */}
                 <div>
                   <label className="block text-slate-300 font-bold mb-1">Disciplinas a incluir:</label>
-                  <div className="flex gap-2">
-                    {['Básquetbol', 'Voleibol'].map((dep) => {
-                      const seleccionada = formClaseModelo.disciplinas.includes(dep);
-                      return (
-                        <button
-                          key={dep}
-                          type="button"
-                          onClick={() => {
-                            const nuevas = seleccionada
-                              ? formClaseModelo.disciplinas.filter(d => d !== dep)
-                              : [...formClaseModelo.disciplinas, dep];
-                            setFormClaseModelo({ ...formClaseModelo, disciplinas: nuevas });
-                          }}
-                          className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                            seleccionada
-                              ? dep === 'Básquetbol'
-                                ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] font-black'
-                                : 'bg-[#00B4A7] text-slate-950 border-[#00B4A7] font-black'
-                              : 'bg-[#071527] text-slate-400 border-slate-800 hover:text-white'
-                          }`}
-                        >
-                          <span>{dep === 'Básquetbol' ? '🏀' : '🏐'}</span>
-                          <span>{dep}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="flex flex-wrap gap-1.5">
+                    {(() => {
+                      const sedeActual = sedes.find(s => s.nombre === formClaseModelo.sede);
+                      const deportesHorarios = (sedeActual?.horarios || []).map(h => h.deporte).filter(Boolean);
+                      const opciones = Array.from(new Set(['Básquetbol', 'Voleibol', ...(sedeActual?.disciplinas || []), ...deportesHorarios]));
+                      return opciones.map((dep) => {
+                        const seleccionada = formClaseModelo.disciplinas.includes(dep);
+                        const icono = obtenerIconoDeporte(dep);
+                        return (
+                          <button
+                            key={dep}
+                            type="button"
+                            onClick={() => {
+                              const nuevas = seleccionada
+                                ? formClaseModelo.disciplinas.filter(d => d !== dep)
+                                : [...formClaseModelo.disciplinas, dep];
+                              setFormClaseModelo({ ...formClaseModelo, disciplinas: nuevas });
+                            }}
+                            className={`py-1.5 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                              seleccionada
+                                ? 'bg-[#00B4A7] text-slate-950 border-[#00B4A7] font-black'
+                                : 'bg-[#071527] text-slate-400 border-slate-800 hover:text-white'
+                            }`}
+                          >
+                            <span>{icono}</span>
+                            <span>{dep}</span>
+                          </button>
+                        );
+                      });
+                    })()}
                   </div>
                 </div>
 
@@ -1603,10 +1608,10 @@ export default function AdminPreciosPromos() {
                     return (
                       <div
                         key={nombreSede}
-                        className={`p-4 rounded-2xl border-2 flex flex-col justify-between space-y-3 transition-all ${
+                        className={`p-3.5 rounded-xl border flex flex-col justify-between space-y-3 transition-all ${
                           esVigente 
-                            ? 'bg-[#040914] border-[#F7B52C]/60 shadow-[0_4px_20px_rgba(247,181,44,0.1)]' 
-                            : 'bg-[#040914]/60 border-slate-800 opacity-80'
+                            ? 'bg-[#040914] border-amber-500/40 shadow-sm' 
+                            : 'bg-[#040914] border-slate-800/80 hover:border-slate-700'
                         }`}
                       >
                         <div className="space-y-2">
@@ -1729,7 +1734,7 @@ export default function AdminPreciosPromos() {
       {/* =========================================================================
           🎯 GESTIÓN DE CATEGORÍAS DE EDAD
          ========================================================================= */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-[#071527] border border-slate-800 shadow-2xl space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#071527] border border-slate-800 space-y-4 shadow-sm">
         <div className="flex items-center gap-2 mb-2">
           <Tag className="w-5 h-5 text-[#00B4A7]" />
           <h2 className="text-lg font-black text-white">Categorías de Edad</h2>

@@ -7,7 +7,7 @@ export default function CarruselProducto({ producto }) {
   // Compatibilidad: usar `fotos` array o fallback a `foto`
   let listaFotos = [];
   if (Array.isArray(producto.fotos) && producto.fotos.length > 0) {
-    listaFotos = producto.fotos;
+    listaFotos = producto.fotos.filter(Boolean);
   } else if (producto.foto) {
     listaFotos = [producto.foto];
   }

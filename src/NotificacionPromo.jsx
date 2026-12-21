@@ -8,7 +8,7 @@ export default function NotificacionPromo() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto z-[9999] select-none animate-in fade-in slide-in-from-bottom-3 duration-300 flex justify-center sm:block">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto z-[80] select-none animate-in fade-in slide-in-from-bottom-3 duration-300 flex justify-center sm:block">
       <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 px-4 py-3 sm:py-2.5 rounded-2xl sm:rounded-full bg-[#071527]/95 backdrop-blur-md border-2 border-[#F7B52C] shadow-[0_8px_30px_rgba(247,181,44,0.3)] hover:border-[#00B4A7] transition-all group w-full sm:w-auto">
         
         {/* Icono con pulso y texto */}

@@ -30,7 +30,7 @@ export default function ModalPago({ abierto, alCerrar, datosPago, nombreSede, te
     <ModalFrame
       onClose={alCerrar}
       label="Cuentas y Métodos de Pago"
-      className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in"
+      className="fixed inset-0 bg-black/85 backdrop-blur-sm z-[200] flex items-center justify-center p-4 overflow-y-auto animate-in fade-in"
     >
       <div className={`border rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl relative my-8 ${
         esOscuro ? 'bg-[#071527] border-[#0D2E4E] text-white' : 'bg-white border-slate-200 text-slate-900'
@@ -89,6 +89,7 @@ export default function ModalPago({ abierto, alCerrar, datosPago, nombreSede, te
         ))}
 
         {/* TRANSFERENCIAS BANCARIAS */}
+        {(datos.bcp_cuenta || datos.bbva_cuenta) && (
         <div className="space-y-2.5">
           <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Cuentas Corrientes Bancarias:</p>
 
@@ -160,6 +161,7 @@ export default function ModalPago({ abierto, alCerrar, datosPago, nombreSede, te
             </div>
           )}
         </div>
+        )}
 
         {/* BOTÓN DIRECTO: ENVIAR VOUCHER POR WHATSAPP */}
         {numeroLimpio && <div className="pt-2 border-t border-slate-800/80 space-y-2 text-center">

@@ -94,15 +94,15 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
   const esSuperAdmin = usuario?.rol === 'Principal';
 
   return (
-    <aside className="w-64 bg-[#071527] border-r border-[#0D2E4E] flex flex-col justify-between h-screen sticky top-0 shrink-0 select-none">
+    <aside className="w-64 bg-[#071527] border-r border-slate-800 flex flex-col justify-between h-screen sticky top-0 shrink-0 select-none">
       
       <div className="flex flex-col h-full overflow-hidden">
         
         {/* CABECERA LIMPIA */}
-        <div className="p-4 border-b border-[#0D2E4E] flex items-center gap-3">
+        <div className="p-4 border-b border-slate-800 flex items-center gap-3">
           <img loading="lazy" src="/logo.png" 
             alt="Logo Campeones Lima" 
-            className="w-9 h-9 object-contain drop-shadow-[0_2px_10px_rgba(0,180,167,0.3)] shrink-0"
+            className="w-8 h-8 object-contain shrink-0"
             onError={(e) => {
               if (!e.target.dataset.triedSvg) {
                 e.target.dataset.triedSvg = 'true';
@@ -112,7 +112,7 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
           />
           <div className="truncate">
             <h2 className="font-black text-white text-sm tracking-tight leading-tight truncate">Campeones Lima</h2>
-            <span className="text-[10px] text-[#00B4A7] font-bold uppercase tracking-wider block">Panel de Control</span>
+            <span className="text-[10px] text-[#00B4A7] font-semibold uppercase tracking-wider block">Panel de Control</span>
           </div>
         </div>
 
@@ -125,7 +125,7 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
 
             return (
               <div key={gIdx} className="space-y-1">
-                <span className="text-[9px] font-black tracking-widest text-slate-500 uppercase px-3 block mb-1">
+                <span className="text-[10px] font-bold tracking-wider text-slate-500 uppercase px-3 block mb-1">
                   {grupo.titulo}
                 </span>
 
@@ -137,20 +137,20 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
                     <button
                       key={item.id}
                       onClick={() => setPestañaActiva(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-black text-xs transition-all cursor-pointer text-left group ${
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-left group ${
                         activo
-                          ? 'bg-[#00B4A7] text-slate-950 shadow-md shadow-[#00B4A7]/25'
-                          : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                          ? 'bg-[#00B4A7] text-slate-950 font-black shadow-sm'
+                          : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                       }`}
                     >
                       <div className="flex items-center gap-3 truncate">
-                        <Icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${activo ? 'text-slate-950' : 'text-[#00B4A7]'}`} />
+                        <Icon className={`w-4 h-4 shrink-0 transition-transform ${activo ? 'text-slate-950' : 'text-[#00B4A7]'}`} />
                         <span className="truncate">{item.label}</span>
                       </div>
 
                       <div className="flex items-center shrink-0">
                         {item.id === 'sedes' && metricas.sedesSuspendidas > 0 && (
-                          <span className="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 animate-pulse" title="Sedes suspendidas hoy">
+                          <span className="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5" title="Sedes suspendidas hoy">
                             <AlertTriangle className="w-2.5 h-2.5" />
                             <span>{metricas.sedesSuspendidas}</span>
                           </span>
@@ -158,7 +158,7 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
 
                         {item.id === 'trabaja' && metricas.postulaciones > 0 && (
                           <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            activo ? 'bg-slate-950 text-[#00B4A7]' : 'bg-[#00B4A7]/20 text-[#00B4A7]'
+                            activo ? 'bg-slate-950 text-[#00B4A7]' : 'bg-[#00B4A7]/15 text-[#00B4A7]'
                           }`}>
                             {metricas.postulaciones}
                           </span>
@@ -166,7 +166,7 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
 
                         {item.id === 'prospectos' && metricas.prospectos > 0 && (
                           <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            activo ? 'bg-slate-950 text-emerald-400' : 'bg-emerald-500/20 text-emerald-400'
+                            activo ? 'bg-slate-950 text-emerald-400' : 'bg-emerald-500/15 text-emerald-400'
                           }`}>
                             {metricas.prospectos}
                           </span>
@@ -182,14 +182,14 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
       </div>
 
       {/* INFORMACIÓN DEL USUARIO */}
-      <div className="p-3 border-t border-[#0D2E4E] bg-[#040914]/80 space-y-2">
+      <div className="p-3 border-t border-slate-800 bg-[#040914] space-y-2">
         <div className="flex items-center gap-2.5 px-1">
-          <div className="w-8 h-8 rounded-full bg-[#F7B52C] text-slate-950 font-black text-xs flex items-center justify-center shrink-0 shadow">
+          <div className="w-8 h-8 rounded-full bg-[#F7B52C] text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
             {usuario?.nombre?.charAt(0).toUpperCase() || usuario?.email?.charAt(0).toUpperCase() || "A"}
           </div>
           <div className="truncate">
             <p className="text-xs font-bold text-white truncate">{usuario?.nombre || usuario?.email || "Administrador Oficial"}</p>
-            <span className="text-[10px] text-[#F7B52C] font-bold block">
+            <span className="text-[10px] text-[#F7B52C] font-semibold block">
               {esSuperAdmin ? 'Administrador Principal' : 'Administrador Sub'}
             </span>
           </div>
@@ -198,7 +198,7 @@ export default function AdminSidebar({ pestañaActiva, setPestañaActiva }) {
         <button
           type="button"
           onClick={logout}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold transition-colors cursor-pointer border border-red-500/20"
+          className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold transition-colors cursor-pointer border border-red-500/20"
           title="Cerrar Sesión"
         >
           <LogOut className="w-3.5 h-3.5" />

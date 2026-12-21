@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
   ArrowRight, 
   Search, 
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import { estaSuspendida, esClaseModeloVigente, formatearFechaCorta } from './domain';
+import { estaSuspendida, esClaseModeloVigente, formatearFechaCorta, obtenerIconoDeporte } from './domain';
 import { useSedes, useConfiguracionClaves, useWhatsAppGlobal } from './queries';
 
 const normalizarCoordenada = (val, defecto = 50) => {
@@ -69,10 +69,59 @@ export default function Sedes() {
   }, [configMap.clases_modelo_sedes]);
 
   const cargando = cargandoSedes || cargandoConfig;
+  const [searchParams] = useSearchParams();
   const [busqueda, setBusqueda] = useState('');
   const [distritoFiltro, setDistritoFiltro] = useState('TODOS');
   const [deporteFiltro, setDeporteFiltro] = useState('TODOS');
   const [canchaActivaIdx, setCanchaActivaIdx] = useState(0);
+
+  // Sincronizar filtro si viene un parámetro en la URL (?deporte=...)
+  useEffect(() => {
+    const depQuery = searchParams.get('deporte');
+    if (depQuery) {
+      setDeporteFiltro(depQuery);
+    }
+  }, [searchParams]);
+
+  // Lista dinámica de deportes y talleres presentes en la base de datos con conteo de sedes
+  const deportesDisponibles = useMemo(() => {
+    const mapaConteo = new Map();
+    // Siempre incluimos Básquetbol y Voleibol
+    mapaConteo.set('Básquetbol', 0);
+    mapaConteo.set('Voleibol', 0);
+
+    sedes.forEach(s => {
+      const setDeSede = new Set([
+        ...(s.disciplinas || []),
+        ...(s.disciplinas_disponibles || []),
+        ...(s.horarios || []).map(h => h.deporte)
+      ].filter(Boolean));
+
+      setDeSede.forEach(dep => {
+        const dLimpio = dep.trim();
+        let claveCanon = dLimpio;
+        if (/b[aá]squet/i.test(dLimpio) && !/femenino|pre-selecci[oó]n/i.test(dLimpio)) claveCanon = 'Básquetbol';
+        if (/v[oó]ley|voleibol/i.test(dLimpio) && !/pre-selecci[oó]n/i.test(dLimpio)) claveCanon = 'Voleibol';
+
+        mapaConteo.set(claveCanon, (mapaConteo.get(claveCanon) || 0) + 1);
+      });
+    });
+
+    return Array.from(mapaConteo.entries())
+      .filter(([nombre, cantidad]) => cantidad > 0 || ['Básquetbol', 'Voleibol'].includes(nombre))
+      .map(([nombre, cantidad]) => ({
+        id: nombre,
+        label: `${obtenerIconoDeporte(nombre)} ${nombre}`,
+        cantidad
+      }))
+      .sort((a, b) => {
+        if (a.id === 'Básquetbol') return -1;
+        if (b.id === 'Básquetbol') return 1;
+        if (a.id === 'Voleibol') return -1;
+        if (b.id === 'Voleibol') return 1;
+        return b.cantidad - a.cantidad;
+      });
+  }, [sedes]);
 
   // Derivación de fondos
   const canchasFondo = useMemo(() => {
@@ -130,17 +179,29 @@ export default function Sedes() {
       distritoFiltro === 'TODOS' || 
       limpiarClave(s.distrito) === limpiarClave(distritoFiltro);
 
+    const deportesDeSede = [
+      ...(s.disciplinas || []),
+      ...(s.disciplinas_disponibles || []),
+      ...(s.horarios || []).map(h => h.deporte)
+    ].filter(Boolean);
+
     const coincideDeporte = 
       deporteFiltro === 'TODOS' ||
-      (s.disciplinas_disponibles || ['Básquetbol', 'Voleibol']).some(
-        d => limpiarClave(d) === limpiarClave(deporteFiltro)
-      );
+      deportesDeSede.some(d => {
+        const dL = limpiarClave(d);
+        const fL = limpiarClave(deporteFiltro);
+        if (dL === fL) return true;
+        if ((fL === 'basquetbol' || fL === 'basquet') && (dL === 'basquetbol' || dL === 'basquet')) return true;
+        if ((fL === 'voleibol' || fL === 'voley') && (dL === 'voleibol' || dL === 'voley')) return true;
+        return dL.includes(fL);
+      });
 
     const coincideTexto = 
       !busqueda.trim() ||
       limpiarClave(s.nombre).includes(limpiarClave(busqueda)) ||
       limpiarClave(s.distrito).includes(limpiarClave(busqueda)) ||
-      limpiarClave(s.direccion).includes(limpiarClave(busqueda));
+      limpiarClave(s.direccion).includes(limpiarClave(busqueda)) ||
+      deportesDeSede.some(d => limpiarClave(d).includes(limpiarClave(busqueda)));
 
     return coincideTexto && coincideDistrito && coincideDeporte;
   });
@@ -251,27 +312,41 @@ export default function Sedes() {
               />
             </div>
 
-            {/* FILTRO DE DEPORTES */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[11px] font-bold text-slate-400 mr-1 hidden sm:inline">Deporte:</span>
-              {[
-                { id: 'TODOS', label: 'Todos' },
-                { id: 'Básquetbol', label: '🏀 Básquet' },
-                { id: 'Voleibol', label: '🏐 Vóley' }
-              ].map(dep => {
+            {/* FILTRO DE DEPORTES Y TALLERES DINÁMICOS */}
+            <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 scrollbar-none">
+              <span className="text-[11px] font-bold text-slate-400 mr-1 shrink-0 flex items-center gap-1">
+                <span>🏆 Talleres:</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setDeporteFiltro('TODOS')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border cursor-pointer shrink-0 ${
+                  deporteFiltro === 'TODOS'
+                    ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] shadow-sm'
+                    : 'bg-[#040914] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                }`}
+              >
+                Todos
+              </button>
+              {deportesDisponibles.map(dep => {
                 const activo = deporteFiltro === dep.id;
                 return (
                   <button
                     key={dep.id}
                     type="button"
                     onClick={() => setDeporteFiltro(dep.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-black transition-all border cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border cursor-pointer shrink-0 flex items-center gap-1.5 ${
                       activo
-                        ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] shadow-md shadow-[#F7B52C]/20'
+                        ? 'bg-[#F7B52C] text-slate-950 border-[#F7B52C] shadow-sm'
                         : 'bg-[#040914] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
                     }`}
                   >
-                    {dep.label}
+                    <span>{dep.label}</span>
+                    <span className={`text-[10px] px-1 py-0.2 rounded font-mono font-bold ${
+                      activo ? 'bg-slate-950/30 text-slate-950' : 'bg-slate-800 text-slate-400'
+                    }`}>
+                      {dep.cantidad}
+                    </span>
                   </button>
                 );
               })}
@@ -438,22 +513,41 @@ export default function Sedes() {
 
                       {/* DISCIPLINAS Y TURNOS */}
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        {(s.disciplinas_disponibles || ['Básquetbol', 'Voleibol']).map((dep, i) => {
-                          const esVoley = dep.toLowerCase().includes('voley') || dep.toLowerCase().includes('voleibol');
+                        {(() => {
+                          const deportesHorarios = (s.horarios || []).map(h => h.deporte).filter(Boolean);
+                          const todos = Array.from(new Set([...(s.disciplinas || []), ...(s.disciplinas_disponibles || []), ...deportesHorarios]));
+                          const listaFinal = todos.length > 0 ? todos : ['Básquetbol', 'Voleibol'];
+                          const maxVisibles = 4;
+                          const visibles = listaFinal.slice(0, maxVisibles);
+                          const restantes = listaFinal.length - maxVisibles;
+
                           return (
-                            <span 
-                              key={i} 
-                              className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md border flex items-center gap-1 ${
-                                esVoley
-                                  ? 'bg-[#00B4A7]/10 text-[#00B4A7] border-[#00B4A7]/30'
-                                  : 'bg-[#F7B52C]/10 text-[#F7B52C] border-[#F7B52C]/30'
-                              }`}
-                            >
-                              <span>{esVoley ? '🏐' : '🏀'}</span>
-                              <span>{dep}</span>
-                            </span>
+                            <>
+                              {visibles.map((dep, i) => {
+                                const icono = obtenerIconoDeporte(dep);
+                                const esVoley = dep.toLowerCase().includes('voley');
+                                return (
+                                  <span 
+                                    key={i} 
+                                    className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md border flex items-center gap-1 ${
+                                      esVoley
+                                        ? 'bg-[#00B4A7]/10 text-[#00B4A7] border-[#00B4A7]/30'
+                                        : 'bg-[#F7B52C]/10 text-[#F7B52C] border-[#F7B52C]/30'
+                                    }`}
+                                  >
+                                    <span>{icono}</span>
+                                    <span>{dep}</span>
+                                  </span>
+                                );
+                              })}
+                              {restantes > 0 && (
+                                <span className="text-[10px] font-bold text-slate-300 bg-slate-800/80 px-1.5 py-0.5 rounded-md border border-slate-700">
+                                  +{restantes} más
+                                </span>
+                              )}
+                            </>
                           );
-                        })}
+                        })()}
                         <span className="text-[10px] text-slate-400 font-mono py-0.5 px-1">
                           · {(s.horarios || []).length} turnos
                         </span>

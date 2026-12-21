@@ -130,7 +130,15 @@ export default function AdminSedes() {
         ]);
         for (const respuesta of [resSedes, resConfig]) { if (respuesta.error) throw respuesta.error; }
 
-        if (resSedes.data) setSedes(resSedes.data);
+        if (resSedes.data) {
+          setSedes(resSedes.data);
+          const deportesDeSedes = resSedes.data.flatMap(s => [
+            ...(s.disciplinas || []),
+            ...(s.disciplinas_disponibles || []),
+            ...((s.horarios || []).map(h => h.deporte).filter(Boolean))
+          ]).filter(Boolean);
+          setDisciplinasGlobales(prev => Array.from(new Set([...prev, ...deportesDeSedes])));
+        }
 
         if (resConfig.data) {
           resConfig.data.forEach(item => {
@@ -638,7 +646,7 @@ export default function AdminSedes() {
       </div>
 
       {/* FONDO PANORÁMICO DE CANCHAS */}
-      <div className="bg-[#071527] border-2 border-[#00B4A7]/50 rounded-3xl p-6 shadow-2xl space-y-5">
+      <div className="bg-[#071527] border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-[#00B4A7]/15 text-[#00B4A7]">
@@ -842,7 +850,7 @@ export default function AdminSedes() {
       {/* MODAL CREAR / EDITAR SEDE */}
       {modalAbierto && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#071527] border-2 border-[#00B4A7]/60 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
+          <div className="bg-[#071527] border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
             
             <div className="p-5 border-b border-slate-800 flex justify-between items-center bg-[#040914]">
               <div>

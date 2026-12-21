@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { InstagramEmbed, TikTokEmbed, FacebookEmbed, YouTubeEmbed } from 'react-social-media-embed';
 import { 
@@ -24,6 +24,7 @@ import {
 import NotificacionPromo from './NotificacionPromo';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import ModalFrame from './ModalFrame';
 const Sedes = lazy(() => import('./Sedes'));
 const SedeDetalle = lazy(() => import('./SedeDetalle'));
 const Nosotros = lazy(() => import('./Nosotros'));
@@ -33,7 +34,7 @@ const Eventos = lazy(() => import('./Eventos'));
 const Admin = lazy(() => import('./Admin'));
 const Terminos = lazy(() => import('./Terminos'));
 const NoEncontrado = lazy(() => import('./NoEncontrado'));
-import { precioValido, mostrarPrecio, promocionVigente, estaSuspendida, esClaseModeloVigente, formatearFechaCorta, fechaLima } from './domain';
+import { precioValido, mostrarPrecio, promocionVigente, estaSuspendida, esClaseModeloVigente, formatearFechaCorta, fechaLima, obtenerIconoDeporte } from './domain';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import { ToastProvider } from './ToastContext';
 import { useToast } from './toast';
@@ -251,6 +252,37 @@ function PaginaInicio() {
     }
     return null;
   }, [clasesModeloSedes, sedes]);
+
+  // Talleres y disciplinas adicionales extraídos directamente desde la base de datos (horarios de todas las sedes)
+  const talleresAdicionalesBD = useMemo(() => {
+    const mapaTalleres = new Map();
+    sedes.forEach(s => {
+      (s.horarios || []).forEach(h => {
+        const dep = (h.deporte || '').trim();
+        if (!dep) return;
+        // Evitamos duplicar básquetbol y voleibol principales si ya tienen tarjeta
+        const esBasquetOVoley = ['básquet', 'basquet', 'básquetbol', 'basquetbol', 'vóley', 'voley', 'voleibol'].includes(dep.toLowerCase().trim());
+        if (esBasquetOVoley) return;
+
+        if (!mapaTalleres.has(dep)) {
+          mapaTalleres.set(dep, {
+            nombre: dep,
+            icono: obtenerIconoDeporte(dep),
+            sedes: new Set([s.nombre]),
+            categoria: h.categoria || '',
+            dias: h.dias || ''
+          });
+        } else {
+          mapaTalleres.get(dep).sedes.add(s.nombre);
+        }
+      });
+    });
+
+    return Array.from(mapaTalleres.values()).map(t => ({
+      ...t,
+      sedes: Array.from(t.sedes)
+    })).sort((a, b) => b.sedes.length - a.sedes.length);
+  }, [sedes]);
   
   let promocionActiva = null;
   if (Array.isArray(configMap.promociones_vigentes) && configMap.promociones_vigentes.length > 0) {
@@ -349,8 +381,13 @@ function PaginaInicio() {
       {errorConsulta && <p role="alert" className="mt-24 p-4 bg-red-950 text-red-200">{errorConsulta}</p>}
 
       {mostrarModalFlyer && promocionActiva && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in">
-          <div className="relative max-w-lg w-full bg-[#071527] border-2 border-[#F7B52C] rounded-3xl overflow-hidden shadow-2xl p-5 sm:p-6 text-center space-y-4 max-h-[92vh] overflow-y-auto">
+        <ModalFrame
+          onClose={() => setMostrarModalFlyer(false)}
+          label={promocionActiva.titulo || 'Promoción vigente'}
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in"
+        >
+          <div className="fixed inset-0" onClick={() => setMostrarModalFlyer(false)} aria-hidden="true" />
+          <div className="relative z-10 max-w-lg w-full bg-[#071527] border-2 border-[#F7B52C] rounded-3xl overflow-hidden shadow-2xl p-5 sm:p-6 text-center space-y-4 max-h-[92vh] overflow-y-auto">
             <button
               type="button"
               onClick={() => setMostrarModalFlyer(false)}
@@ -407,7 +444,7 @@ function PaginaInicio() {
               </a>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {/* HERO */}
@@ -790,6 +827,61 @@ function PaginaInicio() {
               );
             })}
           </div>
+
+          {/* NUEVOS TALLERES EXTRAÍDOS DE LA BASE DE DATOS */}
+          {talleresAdicionalesBD.length > 0 && (
+            <div className="pt-8 space-y-6 border-t border-slate-800/80">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-black uppercase tracking-widest text-[#F7B52C] bg-[#F7B52C]/10 px-3 py-1 rounded-full border border-[#F7B52C]/30 inline-flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#F7B52C]" />
+                    <span>Nuevos Talleres & Deportes en Sedes</span>
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-black uppercase text-white italic">
+                    Más Disciplinas Disponibles
+                  </h3>
+                  <p className="text-xs text-slate-300">
+                    Talleres formativos, marciales y de expresión artística dictados en nuestros coliseos.
+                  </p>
+                </div>
+
+                <Link
+                  to="/sedes"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-xs font-bold text-white border border-slate-700 transition-all self-start sm:self-auto cursor-pointer"
+                >
+                  <span>Explorar todas las sedes</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#00B4A7]" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {talleresAdicionalesBD.map((taller, i) => (
+                  <Link
+                    key={i}
+                    to={`/sedes?deporte=${encodeURIComponent(taller.nombre)}`}
+                    className="p-4 rounded-2xl bg-[#071527] border border-slate-800 hover:border-[#00B4A7]/60 hover:bg-[#0b1c36] transition-all group flex flex-col justify-between shadow-md"
+                  >
+                    <div>
+                      <span className="text-2xl mb-2 block group-hover:scale-110 transition-transform">
+                        {taller.icono}
+                      </span>
+                      <h4 className="font-bold text-white text-xs group-hover:text-[#00B4A7] transition-colors leading-tight">
+                        {taller.nombre}
+                      </h4>
+                      <p className="text-[11px] text-slate-400 mt-1 line-clamp-1">
+                        {taller.sedes.length} {taller.sedes.length === 1 ? 'sede disponible' : 'sedes disponibles'}
+                      </p>
+                    </div>
+
+                    <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 font-medium">
+                      <span>Ver horarios</span>
+                      <ArrowRight className="w-3 h-3 text-[#F7B52C] group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 

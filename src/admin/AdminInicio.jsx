@@ -19,6 +19,7 @@ import { supabase } from '../supabase';
 import ModalEncuadre from './ModalEncuadre';
 import { useToast } from '../toast';
 import ModalConfirmacion from './ModalConfirmacion';
+import { obtenerIconoDeporte } from '../domain';
 
 function obtenerIdYouTube(url) {
   if (!url || typeof url !== 'string') return '';
@@ -59,6 +60,7 @@ export default function AdminInicio() {
   const [bannerPosiciones, setBannerPosiciones] = useState({});
   const [videos, setVideos] = useState([]);
   const [disciplinas, setDisciplinas] = useState([]); // NEW STATE
+  const [talleresDetectadosBD, setTalleresDetectadosBD] = useState([]);
   const [redes, setRedes] = useState({
     tiktok: '',
     instagram: '',
@@ -121,6 +123,31 @@ export default function AdminInicio() {
 
           const discArray = config.inicio_disciplinas ?? config.tarjetas_disciplina;
           setDisciplinas(Array.isArray(discArray) ? discArray : []);
+        }
+
+        // Cargar talleres desde los horarios de las sedes en la base de datos
+        const { data: sedesData } = await supabase.from('sedes').select('nombre, horarios, disciplinas, disciplinas_disponibles');
+        if (sedesData) {
+          const mapa = new Map();
+          sedesData.forEach(s => {
+            (s.horarios || []).forEach(h => {
+              const dep = (h.deporte || '').trim();
+              if (!dep) return;
+              if (!mapa.has(dep)) {
+                mapa.set(dep, {
+                  nombre: dep,
+                  icono: obtenerIconoDeporte(dep),
+                  sedes: [s.nombre],
+                  categoria: h.categoria || '',
+                  dias: h.dias || ''
+                });
+              } else {
+                const item = mapa.get(dep);
+                if (!item.sedes.includes(s.nombre)) item.sedes.push(s.nombre);
+              }
+            });
+          });
+          setTalleresDetectadosBD(Array.from(mapa.values()));
         }
       } catch (err) {
         console.error("Error al cargar configuración de inicio:", err);
@@ -238,6 +265,55 @@ export default function AdminInicio() {
       setDisciplinas(nuevasDisc);
       setNuevaDisciplina({ nombre: '', descripcion: '', foto: '', activa: true, etiqueta: '' });
       mostrarToast("Disciplina agregada", "exito");
+    }
+  };
+
+  const handleImportarTallerADisciplinas = async (taller) => {
+    const yaExiste = disciplinas.some(d => (d.nombre || d.titulo || '').toLowerCase().includes(taller.nombre.toLowerCase()));
+    if (yaExiste) {
+      return mostrarToast(`El taller ${taller.nombre} ya está en la lista de disciplinas.`, 'info');
+    }
+
+    const nuevoObj = {
+      nombre: `${taller.nombre.toUpperCase()} ${taller.icono}`,
+      titulo: `${taller.nombre.toUpperCase()} ${taller.icono}`,
+      descripcion: `Taller formativo y recreativo de ${taller.nombre}. Disponible en sedes seleccionadas (${taller.sedes.join(', ')}).`,
+      foto: '',
+      activa: true,
+      etiqueta: '¡Nuevo Taller!'
+    };
+
+    const nuevasDisc = [...disciplinas, nuevoObj];
+    const guardado = await guardar(supabase.from('configuracion_web').upsert({ clave: 'inicio_disciplinas', valor: nuevasDisc }));
+    if (guardado) {
+      setDisciplinas(nuevasDisc);
+      mostrarToast(`Taller ${taller.nombre} agregado a disciplinas.`, 'exito');
+    }
+  };
+
+  const handleImportarTodosLosTalleres = async () => {
+    const talleresFaltantes = talleresDetectadosBD.filter(t => 
+      !disciplinas.some(d => (d.nombre || d.titulo || '').toLowerCase().includes(t.nombre.toLowerCase()))
+    );
+
+    if (talleresFaltantes.length === 0) {
+      return mostrarToast("Todos los talleres de la base de datos ya están agregados.", "info");
+    }
+
+    const nuevosObjetos = talleresFaltantes.map(t => ({
+      nombre: `${t.nombre.toUpperCase()} ${t.icono}`,
+      titulo: `${t.nombre.toUpperCase()} ${t.icono}`,
+      descripcion: `Taller formativo y recreativo de ${t.nombre}. Disponible en ${t.sedes.length} sede(s): ${t.sedes.join(', ')}.`,
+      foto: '',
+      activa: true,
+      etiqueta: '¡Taller Disponible!'
+    }));
+
+    const nuevasDisc = [...disciplinas, ...nuevosObjetos];
+    const guardado = await guardar(supabase.from('configuracion_web').upsert({ clave: 'inicio_disciplinas', valor: nuevasDisc }));
+    if (guardado) {
+      setDisciplinas(nuevasDisc);
+      mostrarToast(`Se agregaron ${talleresFaltantes.length} talleres de la base de datos.`, "exito");
     }
   };
 
@@ -470,6 +546,64 @@ export default function AdminInicio() {
             </p>
           </div>
         </div>
+
+        {/* TALLERES DETECTADOS EN LA BASE DE DATOS */}
+        {talleresDetectadosBD.length > 0 && (
+          <div className="p-4 rounded-xl bg-[#071527] border border-slate-800 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
+              <div>
+                <span className="text-xs font-black uppercase text-[#F7B52C] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" /> Talleres Detectados en Base de Datos ({talleresDetectadosBD.length})
+                </span>
+                <p className="text-[11px] text-slate-400">
+                  Disciplinas y deportes configurados en los horarios de las sedes. Agrégalos a la portada con un clic.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleImportarTodosLosTalleres}
+                className="px-3 py-1.5 rounded-lg bg-[#F7B52C]/15 hover:bg-[#F7B52C]/25 text-[#F7B52C] font-bold text-xs border border-[#F7B52C]/30 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Agregar Todos a Portada</span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              {talleresDetectadosBD.map((taller, i) => {
+                const yaEsta = disciplinas.some(d => (d.nombre || d.titulo || '').toLowerCase().includes(taller.nombre.toLowerCase()));
+                return (
+                  <div
+                    key={i}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition-all ${
+                      yaEsta
+                        ? 'bg-slate-900/60 border-slate-800 text-slate-400'
+                        : 'bg-[#040914] border-slate-700 hover:border-[#00B4A7] text-white shadow-sm'
+                    }`}
+                  >
+                    <span>{taller.icono}</span>
+                    <span className="font-bold">{taller.nombre}</span>
+                    <span className="text-[10px] text-slate-500 font-mono">({taller.sedes.length} {taller.sedes.length === 1 ? 'sede' : 'sedes'})</span>
+
+                    {yaEsta ? (
+                      <span className="text-[10px] font-bold text-emerald-400 font-mono">✓ En portada</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleImportarTallerADisciplinas(taller)}
+                        className="px-2 py-0.5 rounded-md bg-[#00B4A7]/20 hover:bg-[#00B4A7]/30 text-[#00B4A7] font-bold text-[10px] cursor-pointer"
+                        title="Agregar tarjeta a portada"
+                      >
+                        + Agregar
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Formulario Nueva Disciplina */}
         <form onSubmit={handleAgregarDisciplina} className="p-4 bg-[#071527] border border-slate-800 rounded-xl space-y-3">

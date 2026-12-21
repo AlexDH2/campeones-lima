@@ -21,7 +21,8 @@ import {
 import Navbar from './Navbar';
 import Footer from './Footer';
 import ModalPago from './ModalPago';
-import { normalizarPagos, precioValido, mostrarPrecio, whatsappNumero, estaSuspendida, esClaseModeloVigente, formatearFechaCorta } from './domain';
+import ModalFrame from './ModalFrame';
+import { normalizarPagos, precioValido, mostrarPrecio, promocionVigente, whatsappNumero, estaSuspendida, esClaseModeloVigente, formatearFechaCorta, obtenerIconoDeporte } from './domain';
 import { useSedeDetalle } from './queries';
 
 export default function SedeDetalle() {
@@ -68,7 +69,7 @@ export default function SedeDetalle() {
     const nombreLimpio = sede.nombre.toLowerCase().replace(/sede\s*/gi, '').trim();
 
     return todasLasPromociones.filter((p) => {
-      if (p.visible_en_web === false) return false;
+      if (!promocionVigente(p)) return false;
       const campoSede = (p.sede || p.sedes || '').toLowerCase().trim();
       const titulo = (p.titulo || '').toLowerCase();
       const descripcion = (p.descripcion || '').toLowerCase();
@@ -98,7 +99,7 @@ export default function SedeDetalle() {
     if (list.length === 0 && sede.foto_principal) {
       list = [sede.foto_principal];
     }
-    return list;
+    return list.filter(Boolean);
   }, [sede]);
 
   useEffect(() => {
@@ -136,7 +137,7 @@ export default function SedeDetalle() {
   const eventoClaseSede = (sede?.nombre && clasesModeloSedes[sede.nombre])
     || (esSedeNueva ? { fecha: '2026-11-28', activo: true, titulo: 'Gran Inauguración · Nueva Sede', disciplinas: ['Básquetbol', 'Voleibol'], edades: '6 a 17 años' } : null);
   const tieneClaseModeloVigente = esClaseModeloVigente(eventoClaseSede);
-  const horariosTodos = Array.isArray(sede.horarios) ? sede.horarios.filter(h => h.activo !== false) : [];
+  const horariosTodos = Array.isArray(sede.horarios) ? sede.horarios : [];
   const deportesDisponibles = Array.from(new Set(horariosTodos.map(h => h.deporte).filter(Boolean)));
   
   const determinarTurno = (horaStr) => {
@@ -222,10 +223,12 @@ export default function SedeDetalle() {
           <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">{promo.descripcion}</p>
         )}
 
-        <div className="inline-flex items-center gap-1.5 text-[10px] text-amber-300 font-semibold bg-[#F7B52C]/10 border border-[#F7B52C]/20 px-2 py-0.5 rounded-md mt-0.5">
-          <span>📦</span>
-          <span>Incluye 2 meses, matrícula, uniforme y chaleco</span>
-        </div>
+        {/chaleco|2\s*meses/i.test(promo.descripcion || '') && (
+          <div className="inline-flex items-center gap-1.5 text-[10px] text-amber-300 font-semibold bg-[#F7B52C]/10 border border-[#F7B52C]/20 px-2 py-0.5 rounded-md mt-0.5">
+            <span>📦</span>
+            <span>Incluye 2 meses, matrícula, uniforme y chaleco</span>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 pt-1 text-[10px] font-mono">
           <span className="text-[#00B4A7] flex items-center gap-1 font-bold">
@@ -264,11 +267,13 @@ export default function SedeDetalle() {
       />
 
       {modalPromosAbierto && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in select-none"
-          onClick={(e) => { if (e.target === e.currentTarget) setModalPromosAbierto(false); }}
+        <ModalFrame
+          onClose={() => setModalPromosAbierto(false)}
+          label="Promociones Oficiales de Temporada"
+          className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in select-none"
         >
-          <div className="bg-[#071527] border-2 border-[#F7B52C] w-full max-w-7xl rounded-3xl p-5 sm:p-7 space-y-4 shadow-2xl max-h-[94vh] flex flex-col">
+          <div className="fixed inset-0" onClick={() => setModalPromosAbierto(false)} aria-hidden="true" />
+          <div className="relative z-10 bg-[#071527] border-2 border-[#F7B52C] w-full max-w-7xl rounded-3xl p-5 sm:p-7 space-y-4 shadow-2xl max-h-[94vh] flex flex-col">
             <div className="flex justify-between items-center border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-[#F7B52C]/15 text-[#F7B52C]">
@@ -282,14 +287,15 @@ export default function SedeDetalle() {
                     Packs especiales y campañas vigentes para la sede <strong className="text-[#F7B52C]">{sede.nombre}</strong>
                   </p>
                   <div className="mt-2 inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-xl bg-[#F7B52C]/10 border border-[#F7B52C]/25 text-[11px] text-amber-200">
-                    <span className="font-bold text-[#F7B52C]">⚡ Promociones de Diciembre (válidas hasta el 11):</span>
-                    <span className="text-slate-200 font-medium">Incluyen 2 meses, matrícula, uniforme y chaleco de entrenamiento.</span>
+                    <span className="font-bold text-[#F7B52C]">⚡ Campañas vigentes:</span>
+                    <span className="text-slate-200 font-medium">Revisa lo que incluye y la vigencia en cada tarjeta.</span>
                   </div>
                 </div>
               </div>
               <button 
                 type="button" 
                 onClick={() => setModalPromosAbierto(false)} 
+                aria-label="Cerrar promociones"
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -383,7 +389,7 @@ export default function SedeDetalle() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {/* RETORNO */}
@@ -418,12 +424,21 @@ export default function SedeDetalle() {
                   {sede.distrito || 'LIMA'} · Coliseo Techado
                 </span>
 
-                {(sede.disciplinas || ['Básquetbol', 'Voleibol']).map((dep, idx) => (
-                  <span key={idx} className="text-xs font-bold px-3 py-1 rounded-full bg-[#040914] text-[#F7B52C] border border-[#F7B52C]/30 flex items-center gap-1">
-                    <span>{(dep.toLowerCase().includes('voley') || dep.toLowerCase().includes('volei')) ? '🏐' : '🏀'}</span>
-                    <span>{dep}</span>
-                  </span>
-                ))}
+                {(() => {
+                  const deportesHorarios = (sede.horarios || []).map(h => h.deporte).filter(Boolean);
+                  const todas = Array.from(new Set([...(sede.disciplinas || []), ...(sede.disciplinas_disponibles || []), ...deportesHorarios]));
+                  const listaFinal = todas.length > 0 ? todas : ['Básquetbol', 'Voleibol'];
+
+                  return listaFinal.map((dep, idx) => {
+                    const icono = obtenerIconoDeporte(dep);
+                    return (
+                      <span key={idx} className="text-xs font-bold px-3 py-1 rounded-full bg-[#040914] text-[#F7B52C] border border-[#F7B52C]/30 flex items-center gap-1.5 shadow-sm">
+                        <span>{icono}</span>
+                        <span>{dep}</span>
+                      </span>
+                    );
+                  });
+                })()}
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-black uppercase italic tracking-tight text-white">
@@ -693,10 +708,10 @@ export default function SedeDetalle() {
                 </div>
                 <div>
                   <h3 className="text-sm sm:text-base font-black uppercase text-white tracking-wide">
-                    ¡Packs y Promociones Oficiales de Verano!
+                    ¡Packs y Promociones Oficiales de la Sede!
                   </h3>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Promociones de Diciembre válidas hasta el 11 · Incluyen 2 meses, matrícula, uniforme y chaleco de entrenamiento.
+                    Consulta los packs y campañas vigentes disponibles para esta sede.
                   </p>
                 </div>
               </div>

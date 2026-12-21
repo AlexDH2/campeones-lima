@@ -42,7 +42,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between relative">
           
           {/* 1. NAVEGACIÓN IZQUIERDA */}
-          <nav className="hidden lg:flex items-center justify-end gap-9 w-1/3 pr-12">
+          <nav className="hidden lg:flex items-center justify-end gap-5 xl:gap-8 flex-1 pr-32 xl:pr-40 min-w-0">
             {enlacesIzquierda.map((enlace) => {
               const activo = esRutaActiva(enlace.path);
               return (
@@ -148,8 +148,8 @@ export default function Navbar() {
           </div>
 
           {/* 3. NAVEGACIÓN DERECHA + BOTONES DE ACCIÓN */}
-          <div className="hidden lg:flex items-center justify-between w-1/3 pl-12 gap-6">
-            <nav className="flex items-center gap-9">
+          <div className="hidden lg:flex items-center justify-start flex-1 pl-32 xl:pl-40 gap-4 xl:gap-6 min-w-0">
+            <nav className="flex items-center gap-5 xl:gap-7 shrink-0">
               {enlacesDerecha.map((enlace) => {
                 const activo = esRutaActiva(enlace.path);
                 return (
@@ -171,10 +171,10 @@ export default function Navbar() {
               })}
             </nav>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center shrink-0 ml-auto">
               <a
                 href="/#ticket-cancha"
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F7B52C] to-[#e6a524] hover:from-[#ffc247] hover:to-[#F7B52C] text-slate-950 font-black text-[11px] uppercase tracking-wider shadow-[0_0_20px_rgba(247,181,44,0.4)] hover:shadow-[0_0_30px_rgba(247,181,44,0.6)] transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 xl:px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F7B52C] to-[#e6a524] hover:from-[#ffc247] hover:to-[#F7B52C] text-slate-950 font-black text-[11px] uppercase tracking-wider shadow-[0_0_20px_rgba(247,181,44,0.4)] hover:shadow-[0_0_30px_rgba(247,181,44,0.6)] transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Ticket className="w-3.5 h-3.5 text-slate-950 shrink-0" />
                 <span>Clase de Prueba</span>
