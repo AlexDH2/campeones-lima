@@ -223,7 +223,7 @@ export default function SedeDetalle() {
           <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">{promo.descripcion}</p>
         )}
 
-        {/chaleco|2\s*meses/i.test(promo.descripcion || '') && (
+        {/chaleco/i.test(promo.descripcion || '') && !/(sin\s+chaleco|chaleco\s*:\s*s\/\s*0\b)/i.test(promo.descripcion || '') && (
           <div className="inline-flex items-center gap-1.5 text-[10px] text-amber-300 font-semibold bg-[#F7B52C]/10 border border-[#F7B52C]/20 px-2 py-0.5 rounded-md mt-0.5">
             <span>📦</span>
             <span>Incluye 2 meses, matrícula, uniforme y chaleco</span>
@@ -733,8 +733,20 @@ export default function SedeDetalle() {
               const esVoley = t.deporte?.toLowerCase().includes('voley') || t.deporte?.toLowerCase().includes('volei');
               const tieneX2 = precioValido(t.precio_x2) > 0;
               const tieneX2U = precioValido(t.precio_x2_u) > 0;
-              // Mantenida oculta en web a solicitud del club, pero preservada en código y base de datos
+              // Modo Verano (paquetes): tarifas individuales y sin uniforme ocultas en web, pero preservadas en código y base de datos
+              const mostrarTarifaRegular = false;
+              const mostrarTarifaClase = false;
               const mostrarPromoX2SinUniforme = false;
+              const tarjetasVisibles =
+                (mostrarTarifaRegular ? 1 : 0) +
+                (mostrarPromoX2SinUniforme && tieneX2 ? 1 : 0) +
+                (tieneX2U ? 1 : 0);
+              const gridColsClass =
+                tarjetasVisibles >= 3
+                  ? 'sm:grid-cols-3'
+                  : tarjetasVisibles === 2
+                    ? 'sm:grid-cols-2'
+                    : '';
 
               return (
                 <div 
@@ -766,7 +778,7 @@ export default function SedeDetalle() {
                       </p>
                     </div>
 
-                    {precioValido(t.precio_clase) !== null && (
+                    {mostrarTarifaClase && precioValido(t.precio_clase) !== null && (
                       <div className="self-start sm:self-auto">
                         <span className="text-[10px] text-slate-400 block uppercase font-bold text-right">Clase:</span>
                         <span className="font-mono text-sm font-black text-[#00B4A7]">{mostrarPrecio(t.precio_clase)}</span>
@@ -774,25 +786,27 @@ export default function SedeDetalle() {
                     )}
                   </div>
 
-                  {/* MATRIZ REGULAR */}
-                  <div className={`grid grid-cols-1 ${tieneX2U || (mostrarPromoX2SinUniforme && tieneX2) ? ((tieneX2U && mostrarPromoX2SinUniforme && tieneX2) ? 'sm:grid-cols-3' : 'sm:grid-cols-2') : ''} gap-2.5`}>
-                    {/* 1 MES REGULAR */}
-                    <div className="p-3.5 rounded-xl border text-center flex flex-col justify-between bg-[#071527] border-slate-800">
-                      <div>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase block">1 Mes Regular</span>
-                        <span className="text-xl font-black font-mono text-white">{mostrarPrecio(t.precio_mes)}</span>
+                  {/* MATRIZ DE PAQUETES Y PROMOCIONES */}
+                  <div className={`grid grid-cols-1 ${gridColsClass} gap-2.5`}>
+                    {/* 1 MES REGULAR (OCULTA EN MODO VERANO, PRESERVADA EN CÓDIGO Y BD) */}
+                    {mostrarTarifaRegular && (
+                      <div className="p-3.5 rounded-xl border text-center flex flex-col justify-between bg-[#071527] border-slate-800">
+                        <div>
+                          <span className="text-[10px] font-bold text-slate-400 uppercase block">1 Mes Regular</span>
+                          <span className="text-xl font-black font-mono text-white">{mostrarPrecio(t.precio_mes)}</span>
+                        </div>
+                        <a
+                          href={suspendida ? undefined : crearLinkWsPromo(t, "Plan 1 Mes", t.precio_mes)}
+                          aria-disabled={suspendida}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2.5 py-1.5 px-3 rounded-lg bg-[#00B4A7] text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#00c9ba] transition-colors"
+                        >
+                          <img src="/whatsapp.png" alt="WhatsApp" className="w-3.5 h-3.5 object-contain" />
+                          Inscribirme
+                        </a>
                       </div>
-                      <a
-                        href={suspendida ? undefined : crearLinkWsPromo(t, "Plan 1 Mes", t.precio_mes)}
-                        aria-disabled={suspendida}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2.5 py-1.5 px-3 rounded-lg bg-[#00B4A7] text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#00c9ba] transition-colors"
-                      >
-                        <img src="/whatsapp.png" alt="WhatsApp" className="w-3.5 h-3.5 object-contain" />
-                        Inscribirme
-                      </a>
-                    </div>
+                    )}
 
                     {/* PROMO X2 (2 MESES SIN UNIFORME - OCULTA PERO PRESERVADA EN CÓDIGO) */}
                     {mostrarPromoX2SinUniforme && tieneX2 && (
@@ -836,6 +850,26 @@ export default function SedeDetalle() {
                         >
                           <img src="/whatsapp.png" alt="WhatsApp" className="w-3.5 h-3.5 object-contain" />
                           Elegir 2 Meses + Uniforme
+                        </a>
+                      </div>
+                    )}
+
+                    {/* FALLBACK SI UN TURNO NO TIENE PAQUETE CONFIGURADO */}
+                    {tarjetasVisibles === 0 && (
+                      <div className="p-3.5 rounded-xl border text-center flex flex-col justify-between bg-[#071527] border-slate-800">
+                        <div>
+                          <span className="text-[10px] font-bold text-[#F7B52C] uppercase block">Paquete de Verano</span>
+                          <span className="text-sm font-bold text-slate-300 block mt-1">Consultar promoción disponible</span>
+                        </div>
+                        <a
+                          href={suspendida ? undefined : crearLinkWsPromo(t, "Paquete de Verano")}
+                          aria-disabled={suspendida}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2.5 py-1.5 px-3 rounded-lg bg-[#F7B52C] text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 hover:bg-[#ffc247] transition-all shadow-[0_0_12px_rgba(247,181,44,0.3)]"
+                        >
+                          <img src="/whatsapp.png" alt="WhatsApp" className="w-3.5 h-3.5 object-contain" />
+                          Consultar Paquete
                         </a>
                       </div>
                     )}

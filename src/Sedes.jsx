@@ -560,7 +560,14 @@ export default function Sedes() {
                           <span>Coliseo 100% Techado</span>
                         </span>
                         <span className="font-mono font-black text-[#F7B52C]">
-                          {s.horarios?.[0]?.precio_mes ? `Desde S/ ${s.horarios[0].precio_mes}/mes` : 'Planes de Verano'}
+                          {(() => {
+                            const paquetes = (s.horarios || [])
+                              .map((h) => Number(h?.precio_x2_u))
+                              .filter((n) => Number.isFinite(n) && n > 0);
+                            return paquetes.length > 0
+                              ? `Paquete desde S/ ${Math.min(...paquetes).toFixed(2)}`
+                              : 'Planes de Verano';
+                          })()}
                         </span>
                       </div>
                     </div>
